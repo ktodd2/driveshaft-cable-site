@@ -1,3 +1,4 @@
+import { useLoyaltySaleNotice } from '../hooks/useLoyaltySaleNotice'
 import { useCommerceView } from '../hooks/useCommerceView'
 import OptimizedImage from '../components/common/OptimizedImage'
 import PolicyLinks from '../components/common/PolicyLinks'
@@ -15,6 +16,7 @@ import { isCableSlug, cableSelectionPricing } from '../lib/cablePurchase'
 import { CablePositioning, CableOrderSummary, CableReturningNote, CableComparisonSection } from '../components/product/CablePurchase'
 
 function ProductDetailPage() {
+  const loyaltySaleNotice = useLoyaltySaleNotice()
   const { slug } = useParams()
   const navigate = useNavigate()
   const { product, loading, notFound } = useStorefrontProduct(slug)
@@ -344,9 +346,9 @@ function ProductDetailPage() {
               )}
 
               {/* Loyalty Discount Note */}
-              {isCable ? <CableReturningNote /> : (
+              {isCable && !loyaltySaleNotice ? <CableReturningNote /> : (
                 <div className="bg-green-500/10 border border-green-500/30 px-4 py-2 mb-6 text-sm text-green-400">
-                  Returning customers save an extra <span className="font-bold">10%</span> — applied automatically at checkout!
+                  {loyaltySaleNotice ?? <>Returning customers save an extra <span className="font-bold">10%</span> — applied automatically at checkout!</>}
                 </div>
               )}
 

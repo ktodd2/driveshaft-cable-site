@@ -1,3 +1,4 @@
+import { useLoyaltySaleNotice } from '../../hooks/useLoyaltySaleNotice'
 import OptimizedImage from '../common/OptimizedImage'
 import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
@@ -257,6 +258,7 @@ function ProductCard({ product, priority }) {
 // Shared catalogue. The homepage uses a compact introduction and places
 // detailed pricing below the cards so customers can see products sooner.
 function StorefrontProducts({ compactIntro = false }) {
+  const loyaltySaleNotice = useLoyaltySaleNotice()
   const { products, loading } = useStorefrontProducts()
 
   const pricingInfo = (
@@ -266,7 +268,7 @@ function StorefrontProducts({ compactIntro = false }) {
           <h2 className="text-white font-industrial text-lg tracking-[0.06em]">Volume Pricing (per product)</h2>
           <div className="text-sm text-gray-300 space-y-1">
             <div><span className="text-yellow-500">FREE SHIPPING</span> on orders of $600 or more · $20 flat rate under $600</div>
-            <div><span className="text-green-400">LOYALTY DISCOUNT</span> — returning customers get an extra 10% off!</div>
+            <div>{loyaltySaleNotice ?? <><span className="text-green-400">LOYALTY DISCOUNT</span> — returning customers get an extra 10% off!</>}</div>
           </div>
         </div>
         <div className={`grid gap-4 ${products.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>

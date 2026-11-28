@@ -1,3 +1,4 @@
+import { useLoyaltySaleNotice } from '../hooks/useLoyaltySaleNotice'
 import PolicyLinks from '../components/common/PolicyLinks'
 import React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -27,6 +28,7 @@ import CartProductImage from '../components/cart/CartProductImage'
 import { volumePricingRows, isBoltPack, priceUnit, quantityUnit, packQuantity } from '../lib/productPresentation'
 
 function CartPage() {
+  const loyaltySaleNotice = useLoyaltySaleNotice()
   const navigate = useNavigate()
   const { items, updateQuantity, removeItem, clearCart } = useCartStore()
   const totalItems = useCartStore(selectTotalItems)
@@ -371,7 +373,7 @@ function CartPage() {
                 {/* Loyalty Discount Note */}
                 <div className="mt-6 pt-6 border-t border-gray-700">
                   <div className="bg-green-500/10 border border-green-500/30 px-3 py-2 text-xs text-green-400">
-                    Returning customer? Get an extra <span className="font-bold">10% off</span> at checkout — automatically applied!
+                    {loyaltySaleNotice ?? <>Returning customer? Get an extra <span className="font-bold">10% off</span> at checkout — automatically applied!</>}
                   </div>
                 </div>
 
