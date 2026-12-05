@@ -109,7 +109,7 @@ account-level policies from [shipping and returns](https://driveshaftcable.com/s
   Use carrier-calculated UPS Ground transit estimates in Merchant Center.
 - Returns are by mail for new, unused items within 90 days after delivery,
   with a 20% restocking fee; customer pays return shipping. Contact admin@driveshaftcable.com. Approved refunds are issued
-  within five business days. New/unused condition and the 20% restocking fee were confirmed by the owner on December 5. Exchange availability remains to be confirmed.
+  within five business days. New/unused condition and the 20% restocking fee were confirmed by the owner on December 5. Returns are for refunds only; exchanges are not offered.
 
 The feed intentionally has no per-product flat shipping override that would
 erase the $600 order-level threshold, nor invented policy labels. Configure and

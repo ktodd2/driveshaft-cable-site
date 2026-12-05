@@ -41,7 +41,7 @@ function ShippingReturnsPage() {
         <section id="returns" className="scroll-mt-44">
           <h2 className="text-2xl font-industrial text-white mb-4">RETURNS &amp; DAMAGED DELIVERIES</h2>
           <h3 className="text-xl font-industrial text-white mb-3">90-DAY RETURNS</h3>
-          <p className="mb-4">You may request a return of new, unused items within 90 days of delivery. A 20% restocking fee applies. The customer pays return shipping.</p>
+          <p className="mb-4">You may request a return of new, unused items within 90 days of delivery. Returns are for refunds only. A 20% restocking fee applies. The customer pays return shipping.</p>
           <p className="mb-4">To start a return, email <a href="mailto:admin@driveshaftcable.com" className="text-yellow-400 underline">admin@driveshaftcable.com</a> with your order number, the email address used for the order, the items you want to return and their condition. We will provide return instructions.</p>
           <h3 className="text-xl font-industrial text-white mb-3">REFUNDS</h3>
           <p className="mb-6">Approved refunds are issued within five business days. Your bank or card provider may take additional time to post the refund.</p>
