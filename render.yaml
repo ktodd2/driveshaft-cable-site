@@ -26,6 +26,9 @@ services:
         name: Content-Type
         value: text/html; charset=utf-8
     routes:
+      - type: redirect
+        source: /merchant-feed.xml
+        destination: https://twrihhyfvomqiqbxkitc.supabase.co/functions/v1/merchant-feed
       - type: rewrite
         source: /referrals
         destination: /referrals/index.html
