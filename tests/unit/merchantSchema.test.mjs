@@ -52,7 +52,8 @@ test('merchant policies encode exact threshold, approved returns and handling wi
   assert.equal(free.transitTime, undefined)
   assert.equal(org.hasMerchantReturnPolicy.merchantReturnDays, 90)
   assert.equal(org.hasMerchantReturnPolicy.returnFees, 'https://schema.org/ReturnFeesCustomerResponsibility')
-  for (const field of ['itemCondition', 'restockingFee', 'refundType', 'returnShippingFeesAmount']) assert.equal(org.hasMerchantReturnPolicy[field], undefined)
+  assert.equal(org.hasMerchantReturnPolicy.restockingFee, 20)
+  for (const field of ['itemCondition', 'refundType', 'returnShippingFeesAmount']) assert.equal(org.hasMerchantReturnPolicy[field], undefined)
   assert.equal(org.hasMerchantReturnPolicy.merchantReturnLink, POLICY_URL+'#returns')
 })
 

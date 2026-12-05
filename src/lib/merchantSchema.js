@@ -18,12 +18,12 @@ export function merchantOrganization({ shippingFeeCents, freeShippingThresholdCe
   const returnPolicy = {
     '@type': 'MerchantReturnPolicy', '@id': RETURN_POLICY_ID,
     applicableCountry: 'US', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-    merchantReturnDays: 90, returnMethod: 'https://schema.org/ReturnByMail',
+    merchantReturnDays: 90, restockingFee: 20, returnMethod: 'https://schema.org/ReturnByMail',
     returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility', merchantReturnLink: `${POLICY_URL}#returns`,
   }
   const shipping = {
-    '@type': 'ShippingService', '@id': SHIPPING_SERVICE_ID, name: 'U.S. standard shipping',
-    description: 'Orders ship the next business day. Shipping is based on the merchandise subtotal after volume pricing and sales, before returning-customer or discount-code savings. Transit time depends on the carrier and destination.',
+    '@type': 'ShippingService', '@id': SHIPPING_SERVICE_ID, name: 'U.S. UPS Ground shipping',
+    description: 'Orders ship by UPS Ground the next business day. Shipping is based on the merchandise subtotal after volume pricing and sales, before returning-customer or discount-code savings. Transit time depends on the carrier and destination.',
     fulfillmentType: 'https://schema.org/FulfillmentTypeDelivery',
     handlingTime: { '@type': 'ServicePeriod', businessDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map(day => `https://schema.org/${day}`), duration: { '@type': 'QuantitativeValue', value: 1, unitCode: 'DAY' } },
     shippingConditions: [

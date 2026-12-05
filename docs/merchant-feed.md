@@ -105,11 +105,11 @@ account-level policies from [shipping and returns](https://driveshaftcable.com/s
 
 - Shipping is $20 below a $600 merchandise subtotal and free at $600 or more.
   The threshold uses merchandise after volume/public sales and before loyalty
-  or code savings. Orders dispatch the next business day, Monday–Friday.
-  Carrier/destination transit bounds and order cut-off times are unconfirmed.
-- Returns are by mail within 90 days after delivery; customer pays return
-  shipping. Contact admin@driveshaftcable.com. Approved refunds are issued
-  within five business days. Do not invent condition restrictions or fees.
+  or code savings. Orders dispatch by UPS Ground the next business day, Monday–Friday.
+  Use carrier-calculated UPS Ground transit estimates in Merchant Center.
+- Returns are by mail for new, unused items within 90 days after delivery,
+  with a 20% restocking fee; customer pays return shipping. Contact admin@driveshaftcable.com. Approved refunds are issued
+  within five business days. New/unused condition and the 20% restocking fee were confirmed by the owner on December 5. Exchange availability remains to be confirmed.
 
 The feed intentionally has no per-product flat shipping override that would
 erase the $600 order-level threshold, nor invented policy labels. Configure and
