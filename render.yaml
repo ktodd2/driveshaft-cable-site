@@ -78,6 +78,9 @@ services:
         source: /instructions
         destination: /instructions/index.html
       - type: rewrite
+        source: /driveshaft-tie-up-demo
+        destination: /driveshaft-tie-up-demo/index.html
+      - type: rewrite
         source: /faq
         destination: /faq/index.html
       - type: rewrite

@@ -286,6 +286,36 @@
       }
     },
     {
+      "path": "/driveshaft-tie-up-demo",
+      "element": "DemoPage",
+      "module": "./pages/DemoPage",
+      "redirectTo": null,
+      "lazy": false,
+      "category": "public",
+      "samples": [
+        {
+          "url": "/driveshaft-tie-up-demo",
+          "state": "silent field demonstration, visual description, cable product links and full-instructions link"
+        }
+      ],
+      "work": {
+        "status": "implemented",
+        "notes": "Dedicated silent demo page, native video controls, actual media metadata, descriptive text and direct cable/instructions/quote links; added to public prerender/sitemap and Render rewrite."
+      },
+      "test": {
+        "status": "static-pass",
+        "method": "Synthetic React server render with StaticRouter and HelmetProvider; exact VideoObject, canonical, links and video semantics checked; JSX parse and full MP4 decode/hash checks passed. Chrome desktop review and 390px mobile product-layout review passed; video metadata confirms duration20, nativecontrols and noautoplay; productlink navigation passed.",
+        "ranAt": "2026-12-05T22:53:29.182320+00:00",
+        "results": [
+          {
+            "url": "/driveshaft-tie-up-demo",
+            "state": "server render and local assets",
+            "pass": true
+          }
+        ]
+      }
+    },
+    {
       "path": "/products",
       "element": "ProductListPage",
       "module": "./pages/ProductListPage",
@@ -1007,9 +1037,9 @@
     },
     {
       "path": "/referral/signup",
-      "element": "ReferralSignupPage",
-      "module": "./pages/ReferralSignupPage",
-      "redirectTo": null,
+      "element": "Navigate",
+      "module": null,
+      "redirectTo": "/",
       "lazy": false,
       "category": "public",
       "samples": [
@@ -1031,9 +1061,9 @@
     },
     {
       "path": "/referrals",
-      "element": "ReferralProgramPage",
-      "module": "./pages/ReferralProgramPage",
-      "redirectTo": null,
+      "element": "Navigate",
+      "module": null,
+      "redirectTo": "/",
       "lazy": false,
       "category": "public",
       "samples": [
@@ -2149,10 +2179,10 @@
     },
     {
       "path": "/admin/referrals",
-      "element": "AdminReferralsPage",
-      "module": "./pages/admin/AdminReferralsPage",
-      "redirectTo": null,
-      "lazy": true,
+      "element": "Navigate",
+      "module": null,
+      "redirectTo": "/admin",
+      "lazy": false,
       "category": "admin",
       "samples": [
         {

@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import SEOHead from '../components/common/SEOHead'
+import ProductDemo from '../components/common/ProductDemo'
 
 const INFOGRAPHIC_URL = 'https://twrihhyfvomqiqbxkitc.supabase.co/storage/v1/object/public/product-images/123/w5fd2d9xnu.png'
 
@@ -188,6 +189,12 @@ function InstructionsPage() {
               </li>
             </ul>
           </div>
+        </div>
+      </section>
+
+      <section className="py-12 bg-ktodd-charcoal">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <ProductDemo compact />
         </div>
       </section>
 

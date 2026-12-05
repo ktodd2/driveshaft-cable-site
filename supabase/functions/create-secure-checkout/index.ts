@@ -6,6 +6,7 @@ import {createSecurePayment,checkoutErrorMessage} from '../_shared/secureCheckou
 import {priceCheckout} from '../_shared/checkoutPricing.ts'
 import {createPurchaseSnapshot} from '../_shared/purchaseAnalytics.js'
 import {analyticsMetadata} from '../_shared/ga4Outbox.js'
+import {marketingMetadata,marketingFromMetadata,recordMarketingAttribution} from '../_shared/marketingAttribution.js'
 const stripe=new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!,{apiVersion:'2023-10-16'})
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Content-Type':'application/json','Cache-Control':'no-store'}
 serve(async req=>{
@@ -18,9 +19,11 @@ serve(async req=>{
   const db=createAdminClient()
   const result=await createSecurePayment(db,stripe,input,(normalized:any)=>priceCheckout(db,stripe,normalized,{failTaxOpen:true,referralEnabled:false,buyerVerificationEnabled:false}),{
    referralEnabled:false,
+   marketingMetadata,
    analyticsMetadata:(analytics:any)=>analyticsMetadata(analytics,Deno.env.get('GA4_SERVER_PURCHASES_ENABLED')==='true'),
    purchaseSnapshot:(p:any)=>createPurchaseSnapshot(p.lines.map((line:any)=>({...line,analyticsName:line.name})),p.subtotalCents,p.discountCents,p.shippingCents,p.taxCents),
   })
+  if(result.status===200)await recordMarketingAttribution(db,result.body.orderId,marketingFromMetadata(result.marketingMetadata))
   return Response.json(result.body,{status:result.status,headers})
  }catch(error){const message=checkoutErrorMessage(error);return Response.json({error:message,...(message.startsWith('Email verification required')?{verificationRequired:true}:{})},{status:409,headers})}
 })

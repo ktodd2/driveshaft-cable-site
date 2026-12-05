@@ -2,6 +2,7 @@ import { useLoyaltySaleNotice } from '../hooks/useLoyaltySaleNotice'
 import { useCommerceView } from '../hooks/useCommerceView'
 import OptimizedImage from '../components/common/OptimizedImage'
 import PolicyLinks from '../components/common/PolicyLinks'
+import ProductDemo from '../components/common/ProductDemo'
 import React, { useState, useEffect } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useCartStore, formatPrice, getPriceForQuantity, getTierPriceForQuantity, getActiveSaleForProduct, MIN_ORDER_QUANTITY, ORDER_QUANTITY_STEP, SHIPPING_FEE, FREE_SHIPPING_THRESHOLD } from '../stores/cartStore'
@@ -362,6 +363,14 @@ function ProductDetailPage() {
           </div>
         </div>
       </section>
+
+      {isCable && (
+        <div className="bg-ktodd-dark pb-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <ProductDemo compact showProductLinks={false} />
+          </div>
+        </div>
+      )}
 
       {isCable && <CableComparisonSection currentSlug={product.slug} />}
 

@@ -123,3 +123,13 @@ test('edited checkout can start independently while unchanged retries preserve i
  const changed=await getOrCreateCheckoutDraft('cart-two',browser);assert.notEqual(changed.id,first.id);assert.notEqual(changed.token,first.token)
  assert.equal((await getOrCreateCheckoutDraft('cart-two',browser)).id,changed.id)
 })
+
+test('campaign attribution freezes with the original checkout and never changes payment identity on retry',async()=>{
+ const f=fixture(),original=request();original.marketing={source:'facebook'}
+ const options={marketingMetadata:input=>({mk_source:input.source,mk_medium:'organic_social'})}
+ const first=await createSecurePayment(f.db,f.stripe,original,async()=>priced,options)
+ const retry=await createSecurePayment(f.db,f.stripe,{...original,marketing:{source:'google'}},async()=>assert.fail('retry cannot reprice'),options)
+ assert.equal(first.marketingMetadata.mk_source,'facebook');assert.equal(retry.marketingMetadata.mk_source,'facebook')
+ assert.equal(f.chargeCount,1);assert.equal(retry.body.orderId,first.body.orderId)
+ assert.ok(!JSON.stringify(first.body).includes('mk_source'),'private marketing metadata is not returned to the buyer')
+})

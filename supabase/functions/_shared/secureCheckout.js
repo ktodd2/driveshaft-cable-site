@@ -35,7 +35,7 @@ export function intentMatchesCheckout(intent,snapshot){
 const noAnalytics=(_value)=>({})
 /** @returns {string|null} */
 const noSnapshot=(_value)=>null
-export async function createSecurePayment(db,stripe,input,price,{now=Date.now,analyticsMetadata=noAnalytics,purchaseSnapshot=noSnapshot,referralEnabled=false}={}){
+export async function createSecurePayment(db,stripe,input,price,{now=Date.now,analyticsMetadata=noAnalytics,purchaseSnapshot=noSnapshot,marketingMetadata=noAnalytics,referralEnabled=false}={}){
  const identity=checkoutIdentity(input),normalized=normalizeCheckoutInput(input),capabilityHash=await checkoutDigest(identity.token),fingerprint=await checkoutDigest(JSON.stringify([normalized,identity.amount]))
  const {data:existing,error}=await db.from('checkout_requests').select('*').eq('id',identity.id).maybeSingle()
  if(error)throw Error('Checkout verification unavailable')
@@ -54,11 +54,11 @@ export async function createSecurePayment(db,stripe,input,price,{now=Date.now,an
    ...(referralEnabled?{referral_policy:priced.referralPolicy||null,referral_discount_cents:priced.referralDiscountCents||0,pricing_repeat:priced.repeat===true,buyer_verification_hash:buyerProofHash}: {})}
   const purchase=purchaseSnapshot(priced)
   const itemMetadata=JSON.stringify(normalized.items)
-  const params={amount:priced.totalCents,currency:'usd',receipt_email:order.email,metadata:{order_id:'pending',secure_checkout_id:identity.id,...(referralEnabled?{referral_system:'v1',referral_code:normalized.referralCode||'',referral_pricing_version:'v2'}:{}),...(itemMetadata.length<=500?{items:itemMetadata}:{}),tax_calculation_id:priced.taxCalculationId||'',...(purchase?{ga4_purchase:purchase,...analyticsMetadata(input.analytics)}:{})}}
+  const params={amount:priced.totalCents,currency:'usd',receipt_email:order.email,metadata:{order_id:'pending',secure_checkout_id:identity.id,...(referralEnabled?{referral_system:'v1',referral_code:normalized.referralCode||'',referral_pricing_version:'v2'}:{}),...(itemMetadata.length<=500?{items:itemMetadata}:{}),tax_calculation_id:priced.taxCalculationId||'',...marketingMetadata(input.marketing),...(purchase?{ga4_purchase:purchase,...analyticsMetadata(input.analytics)}:{})}}
   snapshot=await checkedRpc(db,'prepare_secure_checkout',{p_id:identity.id,p_capability_hash:capabilityHash,p_fingerprint:fingerprint,p_order:order,p_params:params})
  }
  const intent=await recoverSecureIntent(db,stripe,snapshot,now)
- return {status:200,body:{orderId:snapshot.order_id,clientSecret:intent.client_secret,status:intent.status,checkout:privateCheckoutView(snapshot)}}
+ return {status:200,marketingMetadata:snapshot.intent_params.metadata,body:{orderId:snapshot.order_id,clientSecret:intent.client_secret,status:intent.status,checkout:privateCheckoutView(snapshot)}}
 }
 function privateCheckoutView(snapshot){
  const order=snapshot.order_snapshot
