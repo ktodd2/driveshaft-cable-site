@@ -1,3 +1,4 @@
+import CampaignAttributionReport from '../../components/admin/CampaignAttributionReport'
 import AdminNavigation from '../../components/admin/AdminNavigation'
 import { DEFAULT_SHIPPING_ESTIMATE_CENTS } from '../../lib/costCalculations'
 import ReportQuality from '../../components/admin/ReportQuality'
@@ -456,6 +457,7 @@ function AdminAnalyticsPage() {
             <button onClick={handleBookkeeping} disabled={!!reportError || !!shipmentsError} className="bg-yellow-500 text-black px-4 py-2 mb-2 rounded disabled:opacity-50">Bookkeeping CSV (whole orders)</button>
             <p className="text-gray-400 text-sm mb-4">Uses selected UTC dates and all products; amounts in USD cents. Unknown amounts are blank. Review refunds before using for your books.</p>
             {(reportError || shipmentsError) && <p role="alert" className="text-red-300 mb-6">{reportError || shipmentsError}. Reload to retry.</p>}
+            {!reportError && <CampaignAttributionReport orders={getDateFilteredOrders()} />}
             {/* Cost Settings */}
             <div className="bg-gray-800/50 border border-gray-700 p-6 mb-6">
               <h2 className="text-xl font-industrial text-yellow-500 mb-4">COST SETTINGS</h2>

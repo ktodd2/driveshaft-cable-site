@@ -1,3 +1,4 @@
+import { captureMarketingContext } from '../lib/marketingAttribution'
 import { useCommerceView } from '../hooks/useCommerceView'
 import PolicyLinks from '../components/common/PolicyLinks'
 import { captureAnalyticsContext } from '../lib/purchaseAnalytics'
@@ -354,6 +355,7 @@ function CheckoutPage() {
           body: JSON.stringify({
             amount: totalCents,
             analytics: await captureAnalyticsContext(),
+            marketing: captureMarketingContext(),
             checkoutId: draft.id,
             checkoutToken: draft.token,
             customer: formData,

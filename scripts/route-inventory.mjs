@@ -86,6 +86,7 @@ const SAMPLES = {
   '/shipping-returns': [{ url: '/shipping-returns', state: 'shipping and return guidance' }],
   '/faq': [{ url: '/faq', state: 'default' }],
   '/instructions': [{ url: '/instructions', state: 'instructions/legal-style content' }],
+  '/driveshaft-tie-up-demo': [{ url: '/driveshaft-tie-up-demo', state: 'silent field demonstration, visual description, cable product links and full-instructions link' }],
   '/products': [{ url: '/products', state: 'catalogue (mock products + inventory)' }],
   '/products/driveshaft-cable-plus': [{ url: '/products/driveshaft-cable-plus', state: 'redirect to /products/driveshaft-cable' }],
   '/products/:slug': [

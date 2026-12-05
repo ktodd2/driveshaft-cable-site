@@ -2,6 +2,7 @@ import React, { Suspense, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import { PublicDataContext } from './ssg/PublicData'
+import MarketingAttributionCapture from './components/common/MarketingAttributionCapture'
 import UtilityIndexing from './components/common/UtilityIndexing'
 import Layout from './components/layout/Layout'
 import { useCartStore, getLiveSales } from './stores/cartStore'
@@ -12,6 +13,7 @@ import ContactPage from './pages/ContactPage'
 import FAQPage from './pages/FAQPage'
 import ShippingReturnsPage from './pages/ShippingReturnsPage'
 import InstructionsPage from './pages/InstructionsPage'
+import DemoPage from './pages/DemoPage'
 import NotFoundPage from './pages/NotFoundPage'
 import ProductListPage from './pages/ProductListPage'
 import ProductDetailPage from './pages/ProductDetailPage'
@@ -64,6 +66,7 @@ function App({ router: Router = BrowserRouter, routerProps = {}, helmetContext, 
     <HelmetProvider context={helmetContext}>
     <PublicDataContext.Provider value={initialData}>
     <Router {...routerProps}>
+      <MarketingAttributionCapture />
       <Routes>
         {/* Public routes */}
         <Route path="/" element={<Layout />}>
@@ -73,6 +76,7 @@ function App({ router: Router = BrowserRouter, routerProps = {}, helmetContext, 
           <Route path="faq" element={<FAQPage />} />
           <Route path="shipping-returns" element={<ShippingReturnsPage />} />
           <Route path="instructions" element={<InstructionsPage />} />
+          <Route path="driveshaft-tie-up-demo" element={<DemoPage />} />
           <Route path="products" element={<ProductListPage />} />
           {/* Driveshaft Cable + was retired; send old links to the main cable */}
           <Route path="products/driveshaft-cable-plus" element={<Navigate to="/products/driveshaft-cable" replace />} />
