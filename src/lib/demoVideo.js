@@ -12,7 +12,7 @@ export const DEMO_VIDEO = Object.freeze({
   description: 'A silent, 20-second product demonstration showing a gloved operator handling a driveshaft tie-up cable beneath a truck. This brief excerpt does not replace the full tie-up instructions.',
   duration: 'PT20S',
   durationSeconds: 20,
-  uploadDate: '2026-12-05T22:42:50Z',
+  uploadDate: '2026-12-05T22:54:54Z',
   width: 720,
   height: 1280,
 })
