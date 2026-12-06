@@ -27,6 +27,8 @@ import BlogPostPage from './pages/BlogPostPage'
 import SuggestionsPage from './pages/SuggestionsPage'
 import TestimonialPage from './pages/TestimonialPage'
 import BuyerEmailVerificationPage from './pages/BuyerEmailVerificationPage'
+import NewsletterUnsubscribePage from './pages/NewsletterUnsubscribePage'
+import NewsletterConfirmationPage from './pages/NewsletterConfirmationPage'
 import CartRecoverPage from './pages/CartRecoverPage'
 
 // Admin pages (lazy loaded — excluded from public bundle)
@@ -85,6 +87,8 @@ function App({ router: Router = BrowserRouter, routerProps = {}, helmetContext, 
           <Route path="checkout" element={<Suspense fallback={<div role="status" className="py-16 text-center">Loading secure checkout…</div>}><CheckoutPage /></Suspense>} />
           <Route path="checkout/success" element={<OrderSuccessPage />} />
           <Route path="checkout/verify-email" element={<BuyerEmailVerificationPage />} />
+          <Route path="newsletter/confirm" element={<NewsletterConfirmationPage />} />
+          <Route path="newsletter/unsubscribe" element={<NewsletterUnsubscribePage />} />
           <Route path="quote" element={<QuotePage />} />
           <Route path="order-tracking" element={<OrderTrackingPage />} />
           <Route path="blog" element={<BlogListPage />} />

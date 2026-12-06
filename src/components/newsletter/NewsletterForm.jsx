@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react'
-import { supabase } from '../../lib/supabase'
+import { requestNewsletterSignup } from '../../lib/newsletterConsent'
 
 function NewsletterForm({ source = 'homepage', onSuccess, compact = false }) {
   const fieldId = useId()
@@ -15,20 +15,10 @@ function NewsletterForm({ source = 'homepage', onSuccess, compact = false }) {
     setStatus('submitting')
     setErrorMsg('')
 
-    const { error } = await supabase
-      .from('newsletter_subscribers')
-      .insert([{ email: email.trim().toLowerCase(), source }])
-
-    if (error) {
-      if (error.code === '23505') {
-        // Duplicate email — treat as success
-        setStatus('success')
-        onSuccess?.()
-      } else {
-        setStatus('error')
-        setErrorMsg('Something went wrong. Please try again.')
-        console.error('Newsletter signup error:', error)
-      }
+    const result = await requestNewsletterSignup(email, source)
+    if (result.status !== 'requested') {
+      setStatus('error')
+      setErrorMsg('Could not request email updates. Please try again.')
       return
     }
 
@@ -40,8 +30,8 @@ function NewsletterForm({ source = 'homepage', onSuccess, compact = false }) {
   if (status === 'success') {
     return (
       <div role="status" className={`text-center ${compact ? 'py-2' : 'py-4'}`}>
-        <p className="text-green-400 font-semibold">You're in! Thanks for subscribing.</p>
-        <p className="text-gray-400 text-sm mt-1">We'll keep you posted on deals and updates.</p>
+        <p className="text-green-400 font-semibold">Check your inbox to confirm.</p>
+        <p className="text-gray-400 text-sm mt-1">If you are already subscribed, no action is needed.</p>
       </div>
     )
   }

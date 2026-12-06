@@ -64,7 +64,7 @@ for (const path of manifest.paths) {
     assert.ok(state.post && html.includes('<article'), path)
   }
 }
-for (const path of ['/cart', '/checkout', '/checkout/success', '/admin', '/admin/login', '/order-tracking', '/suggestions', '/testimonial']) {
+for (const path of ['/cart', '/checkout', '/checkout/success', '/newsletter/confirm', '/newsletter/unsubscribe', '/admin', '/admin/login', '/order-tracking', '/suggestions', '/testimonial']) {
   const html = await readFile(`dist/${routeFile(path)}`, 'utf8')
   assert.ok(html.includes('<div id="root"></div>'), path)
   assert.ok(html.includes('data-rh="true" name="robots" content="noindex, nofollow"'), path)

@@ -746,6 +746,66 @@
       }
     },
     {
+      "path": "/newsletter/confirm",
+      "element": "NewsletterConfirmationPage",
+      "module": "./pages/NewsletterConfirmationPage",
+      "redirectTo": null,
+      "lazy": false,
+      "category": "auth",
+      "samples": [
+        {
+          "url": "/newsletter/confirm",
+          "state": "private confirmation link absent; explicit confirmation button required"
+        }
+      ],
+      "work": {
+        "status": "implemented",
+        "notes": "Explicit email confirmation page with private in-memory token, optional checkout signup and existing double-opt-in endpoint; public signup form repaired to use confirmation API. No payment behavior changed."
+      },
+      "test": {
+        "status": "pass",
+        "method": "6 consent/privacy unit tests, SSR invalid-link state, rapid-click dedupe, default unchecked/optional checkbox, error containment, token scrubbing, GA exclusion and production noindex utility shell checks passed. Local Chrome confirms defaultunchecked/requiredfalse, toggle/reload, private confirmation clean URL with explicitbutton, noindex/nofollow, no-referrer and no Analytics script. No signup, order or payment submitted.",
+        "ranAt": "2026-12-05T23:45:09.585296+00:00",
+        "results": [
+          {
+            "url": "/newsletter/confirm",
+            "state": "missing/invalid private link; no request on page load",
+            "pass": true
+          }
+        ]
+      }
+    },
+    {
+      "path": "/newsletter/unsubscribe",
+      "element": "NewsletterUnsubscribePage",
+      "module": "./pages/NewsletterUnsubscribePage",
+      "redirectTo": null,
+      "lazy": false,
+      "category": "auth",
+      "samples": [
+        {
+          "url": "/newsletter/unsubscribe",
+          "state": "private unsubscribe token absent; explicit unsubscribe button required"
+        }
+      ],
+      "work": {
+        "status": "implemented",
+        "notes": "Dedicated private unsubscribe route with opaque token and explicit button; token scrubber precedesGA, independent GApathguard, noindex utilityshell and canonical rewrite. Endpoint implementation owned by customer-reorder feature."
+      },
+      "test": {
+        "status": "static-pass",
+        "method": "Route and production noindex utility shell checks passed; local Chrome valid-format fixture token is scrubbed before display, explicit unsubscribe button visible, noindex/nofollow and no-referrer metadata,0Analytics scripts. No mutation or real unsubscribe performed. Dedicated endpoint tests owned by customer-reorder implementation.",
+        "ranAt": "2026-12-05T23:48:34.507908+00:00",
+        "results": [
+          {
+            "url": "/newsletter/unsubscribe",
+            "state": "missing private token; no mutation on page load",
+            "pass": true
+          }
+        ]
+      }
+    },
+    {
       "path": "/quote",
       "element": "QuotePage",
       "module": "./pages/QuotePage",

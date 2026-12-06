@@ -101,6 +101,8 @@ const SAMPLES = {
   '/checkout': [{ url: '/checkout', state: 'with items (Stripe blocked, tax mocked)', seedCart: true }],
   '/checkout/success': [{ url: '/checkout/success', state: 'no order param' }],
   '/checkout/verify-email': [{ url: '/checkout/verify-email', state: 'private link absent; explicit confirmation required' }],
+  '/newsletter/unsubscribe': [{ url: '/newsletter/unsubscribe', state: 'private unsubscribe token absent; explicit unsubscribe button required' }],
+  '/newsletter/confirm': [{ url: '/newsletter/confirm', state: 'private confirmation link absent; explicit confirmation button required' }],
   '/quote': [{ url: '/quote', state: 'form idle' }],
   '/order-tracking': [{ url: '/order-tracking', state: 'form idle' }],
   '/blog': [{ url: '/blog', state: 'list (mock posts)' }],
@@ -122,7 +124,7 @@ const ADMIN_STATE = [
 ]
 
 export function categorize(path) {
-  if (path.startsWith('/admin/login')) return 'auth'
+  if (path.startsWith('/admin/login') || path.startsWith('/newsletter/')) return 'auth'
   if (path.startsWith('/admin')) return 'admin'
   if (path === '/*') return 'error'
   if (/^\/(cart|checkout|order-tracking|quote)/.test(path)) return 'commerce'
