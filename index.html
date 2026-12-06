@@ -27,6 +27,8 @@
 
     <script src="/referral-invite.js"></script>
     <script src="/buyer-email-verification.js"></script>
+    <script src="/newsletter-confirmation.js"></script>
+    <script src="/newsletter-unsubscribe.js"></script>
 
     <!-- Strip Stripe return secrets before any third-party script can read them. -->
     <script src="/payment-return.js"></script>
@@ -36,7 +38,7 @@
       (function () {
         // Independent of scrubber delivery: private email/invitation pages
         // never load analytics, even when a first-party asset is blocked.
-        if (/^\/(checkout\/verify-email|referral\/signup)\/?$/.test(window.location.pathname)) return;
+        if (/^\/(checkout\/verify-email|referral\/signup|newsletter\/confirm|newsletter\/unsubscribe)\/?$/.test(window.location.pathname)) return;
         window.dataLayer = window.dataLayer || [];
         window.gtag = function () { window.dataLayer.push(arguments); };
         var analytics = document.createElement('script');

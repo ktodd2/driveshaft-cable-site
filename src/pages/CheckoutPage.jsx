@@ -2,7 +2,7 @@ import { captureMarketingContext } from '../lib/marketingAttribution'
 import { useCommerceView } from '../hooks/useCommerceView'
 import PolicyLinks from '../components/common/PolicyLinks'
 import { captureAnalyticsContext } from '../lib/purchaseAnalytics'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { loadStripe } from '@stripe/stripe-js'
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js'
@@ -12,6 +12,8 @@ import { getShippingAddressProblem, SHIPPING_ADDRESS_MESSAGES } from '../lib/shi
 import { supabase } from '../lib/supabase'
 import { rememberCheckoutPayment, clearPurchasedCart, getOrCreateCheckoutDraft } from '../lib/checkoutPayment'
 import SEOHead from '../components/common/SEOHead'
+import CheckoutEmailOptIn from '../components/checkout/CheckoutEmailOptIn'
+import { CHECKOUT_EMAIL_OPT_IN_DEFAULT, createCheckoutNewsletterRequest } from '../lib/newsletterConsent'
 import CheckoutOrderItems from '../components/checkout/CheckoutOrderItems'
 import { quotedCheckoutItems } from '../lib/checkoutSummary'
 
@@ -119,6 +121,10 @@ function CheckoutPage() {
     hearAboutUs: '',      // "How did you hear about us?" dropdown selection
     hearAboutUsOther: ''  // free text, only used when hearAboutUs === 'Other'
   })
+  const [emailUpdates, setEmailUpdates] = useState(CHECKOUT_EMAIL_OPT_IN_DEFAULT)
+  const [emailUpdatesStatus, setEmailUpdatesStatus] = useState('idle')
+  const newsletterRequest = useRef(null)
+  if (!newsletterRequest.current) newsletterRequest.current = createCheckoutNewsletterRequest()
   const [clientSecret, setClientSecret] = useState(null)
   const [orderId, setOrderId] = useState(null)
   const [isCreatingOrder, setIsCreatingOrder] = useState(false)
@@ -371,6 +377,13 @@ function CheckoutPage() {
 
       if (intentError) throw new Error(intentError)
 
+      // Independent, optional signup: failures never interrupt checkout or change
+      // payment identity. The subscription remains pending until email confirmation.
+      if (emailUpdates) {
+        setEmailUpdatesStatus('requesting')
+        void newsletterRequest.current({ optedIn: emailUpdates, email: formData.email })
+          .then(result => setEmailUpdatesStatus(result.status))
+      }
       setOrderId(createdOrderId)
       rememberCheckoutPayment(createdOrderId, secret, window, items)
       setClientSecret(secret)
@@ -443,6 +456,8 @@ function CheckoutPage() {
           <div className="grid lg:grid-cols-3 gap-8">
             {/* Main Content */}
             <div className="lg:col-span-2 space-y-8">
+              {emailUpdatesStatus === 'requested' && <p role="status" className="text-green-300 text-sm">Email updates requested. If confirmation is needed, check your inbox.</p>}
+              {emailUpdatesStatus === 'error' && <p role="status" className="text-gray-300 text-sm">Email updates could not be requested right now. You can continue checkout and use the Subscribe form below later.</p>}
               {step === 1 ? (
                 <form onSubmit={handleShippingSubmit}>
                   {/* Contact */}
@@ -465,6 +480,7 @@ function CheckoutPage() {
                           <p className="text-gray-500 text-xs mt-1">Checking for loyalty discount...</p>
                         )}
                       </div>
+                      <CheckoutEmailOptIn checked={emailUpdates} onChange={setEmailUpdates} disabled={isCreatingOrder} />
                       {isRepeatCustomer && (
                         <div className="bg-green-500/10 border border-green-500 p-4 flex items-center gap-3">
                           <svg className="w-6 h-6 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

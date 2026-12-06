@@ -1,3 +1,4 @@
+import ReorderCampaign from '../../components/admin/ReorderCampaign'
 import AdminNavigation from '../../components/admin/AdminNavigation'
 import EmailHealth from '../../components/admin/EmailHealth'
 import React, { useEffect, useState } from 'react'
@@ -9,6 +10,7 @@ import { supabase } from '../../lib/supabase'
 // ---------------------------------------------------------------------------
 
 const TEMPLATES = {
+  restock60: { label: '60-Day Customer Restock', description: 'Selects eligible customers who have not ordered in 60 days', subject: '', html: '' },
   loyalty: {
     label: 'Loyalty Discount',
     description: '10% repeat customer discount reminder',
@@ -1116,6 +1118,7 @@ function AdminEmailPage() {
               </div>
             </div>
 
+            {selectedTemplate === 'restock60' ? <ReorderCampaign onSent={loadCampaigns} /> : <>
             {/* ----------------------------------------------------------------
                 Recipient Count
             ---------------------------------------------------------------- */}
@@ -1342,6 +1345,8 @@ function AdminEmailPage() {
                 </div>
               )}
             </div>
+
+            </>}
 
             {/* ----------------------------------------------------------------
                 Active Recurring Campaigns
