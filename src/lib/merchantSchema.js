@@ -1,5 +1,7 @@
 // Google references for the supported properties are recorded in
 // docs/merchant-schema.md. Keep public policies and these values in sync.
+import { SHIPPING_FEE, SMALL_ORDER_SHIPPING_FEE, SMALL_ORDER_THRESHOLD, FREE_SHIPPING_THRESHOLD, CONTIGUOUS_US_REGIONS } from '../../supabase/functions/_shared/shippingPolicy.js'
+
 export const SITE_ORIGIN = 'https://driveshaftcable.com'
 export const MERCHANT_ID = `${SITE_ORIGIN}/#organization`
 export const POLICY_URL = `${SITE_ORIGIN}/shipping-returns`
@@ -7,14 +9,13 @@ export const RETURN_POLICY_ID = `${POLICY_URL}#returns`
 export const SHIPPING_SERVICE_ID = `${POLICY_URL}#shipping`
 export const decimalPrice = cents => (cents / 100).toFixed(2)
 
-export function merchantOrganization({ shippingFeeCents, freeShippingThresholdCents, includePolicies = false } = {}) {
+export function merchantOrganization({ includePolicies = false } = {}) {
   const organization = {
     '@context': 'https://schema.org', '@type': 'OnlineStore', '@id': MERCHANT_ID,
     name: 'Driveshaft Cable', url: SITE_ORIGIN,
     hasMerchantReturnPolicy: { '@id': RETURN_POLICY_ID }, hasShippingService: { '@id': SHIPPING_SERVICE_ID },
   }
   if (!includePolicies) return organization
-  if (!Number.isInteger(shippingFeeCents) || !Number.isInteger(freeShippingThresholdCents)) throw new Error('Current shipping constants are required')
   const returnPolicy = {
     '@type': 'MerchantReturnPolicy', '@id': RETURN_POLICY_ID,
     applicableCountry: 'US', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
@@ -23,15 +24,22 @@ export function merchantOrganization({ shippingFeeCents, freeShippingThresholdCe
   }
   const shipping = {
     '@type': 'ShippingService', '@id': SHIPPING_SERVICE_ID, name: 'U.S. UPS Ground shipping',
-    description: 'Orders ship by UPS Ground the next business day. Shipping is based on the merchandise subtotal after volume pricing and sales, before returning-customer or discount-code savings. Transit time depends on the carrier and destination.',
+    description: 'Orders ship by UPS Ground the next business day. Shipping is based on the merchandise subtotal after volume pricing and sales, before returning-customer, discount-code or referral savings, excluding tax and shipping. Transit time depends on the carrier and destination.',
     fulfillmentType: 'https://schema.org/FulfillmentTypeDelivery',
     handlingTime: { '@type': 'ServicePeriod', businessDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map(day => `https://schema.org/${day}`), duration: { '@type': 'QuantitativeValue', value: 1, unitCode: 'DAY' } },
     shippingConditions: [
+      // Google applies the lowest cost when multiple conditions match. The
+      // broad U.S. rate intentionally overlaps the lower-48 + DC discount.
+      // This retains the existing U.S. coverage without representing military
+      // postal routing codes (AA/AE/AP) as ISO subdivision codes.
       { '@type': 'ShippingConditions', shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US' },
-        orderValue: { '@type': 'MonetaryAmount', minValue: 0, maxValue: Number(decimalPrice(freeShippingThresholdCents - 1)), currency: 'USD' },
-        shippingRate: { '@type': 'MonetaryAmount', value: Number(decimalPrice(shippingFeeCents)), currency: 'USD' } },
+        orderValue: { '@type': 'MonetaryAmount', minValue: 0, maxValue: Number(decimalPrice(FREE_SHIPPING_THRESHOLD - 1)), currency: 'USD' },
+        shippingRate: { '@type': 'MonetaryAmount', value: Number(decimalPrice(SHIPPING_FEE)), currency: 'USD' } },
+      { '@type': 'ShippingConditions', shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US', addressRegion: [...CONTIGUOUS_US_REGIONS] },
+        orderValue: { '@type': 'MonetaryAmount', minValue: 0, maxValue: Number(decimalPrice(SMALL_ORDER_THRESHOLD - 1)), currency: 'USD' },
+        shippingRate: { '@type': 'MonetaryAmount', value: Number(decimalPrice(SMALL_ORDER_SHIPPING_FEE)), currency: 'USD' } },
       { '@type': 'ShippingConditions', shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US' },
-        orderValue: { '@type': 'MonetaryAmount', minValue: Number(decimalPrice(freeShippingThresholdCents)), currency: 'USD' },
+        orderValue: { '@type': 'MonetaryAmount', minValue: Number(decimalPrice(FREE_SHIPPING_THRESHOLD)), currency: 'USD' },
         shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'USD' } },
     ],
   }

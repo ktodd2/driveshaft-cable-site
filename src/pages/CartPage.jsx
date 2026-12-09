@@ -316,12 +316,17 @@ function CartPage() {
                     </div>
                   </div>
                   <div className="flex justify-between text-gray-400">
-                    <span>Shipping</span>
+                    <span>{shipping === 0 ? 'Shipping' : 'Estimated shipping'}</span>
                     {shipping === 0
                       ? <span className="text-green-400 font-bold">FREE</span>
-                      : <span className="text-white">{formatPrice(SHIPPING_FEE)}</span>
+                      : <span className="text-white">{formatPrice(shipping)}</span>
                     }
                   </div>
+                  {shipping > 0 && (
+                    <p className="text-gray-400 text-xs">
+                      Contiguous U.S. estimate. Other supported U.S. destinations ship for {formatPrice(SHIPPING_FEE)} below {formatPrice(FREE_SHIPPING_THRESHOLD)}. Final rate confirmed at checkout.
+                    </p>
+                  )}
                   {shipping > 0 && (
                     <div className="bg-yellow-500/10 border border-yellow-500/50 px-3 py-2 text-xs text-yellow-400">
                       Add {formatPrice(FREE_SHIPPING_THRESHOLD - subtotal)} more to get FREE shipping

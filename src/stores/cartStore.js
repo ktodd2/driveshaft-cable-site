@@ -1,4 +1,5 @@
 import { activeSalesForProduct, combinedSalePercent, saleUnitPrice } from '../../supabase/functions/_shared/salePricing.js'
+import { computeShipping } from '../../supabase/functions/_shared/shippingPolicy.js'
 import { reportCommerceEvent } from '../lib/commerceAnalytics'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
@@ -27,9 +28,8 @@ export function normalizeOrderQuantity(qty, opts = {}) {
   return Math.round(n / step) * step
 }
 
-// Shipping constants
-export const SHIPPING_FEE = 2000 // $20.00 in cents
-export const FREE_SHIPPING_THRESHOLD = 60000 // $600.00 in cents - free shipping at or above this
+// The browser and checkout services use the same shipping policy.
+export { SHIPPING_FEE, SMALL_ORDER_SHIPPING_FEE, SMALL_ORDER_THRESHOLD, FREE_SHIPPING_THRESHOLD } from '../../supabase/functions/_shared/shippingPolicy.js'
 
 // Loyalty discount for repeat customers (stacks with volume pricing)
 export const REPEAT_CUSTOMER_DISCOUNT = 0.10 // 10% off subtotal
@@ -414,17 +414,16 @@ export const selectHasBulkDiscount = (state) =>
     return getPriceForQuantity(item.productId, item.quantity) < basePrice
   })
 
-// Calculate shipping cost based on subtotal
-export const selectShipping = (state) => {
-  const subtotal = selectSubtotal(state)
-  return subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE
+// Before a destination is entered, this is a contiguous-U.S. estimate.
+// Shipping eligibility uses merchandise before loyalty or code discounts.
+export const selectShipping = (state, address) => {
+  if (!state.items.length) return 0
+  return computeShipping(selectSubtotal(state), address)
 }
 
 // Calculate order total (subtotal + shipping)
-export const selectOrderTotal = (state) => {
-  const subtotal = selectSubtotal(state)
-  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE
-  return subtotal + shipping
+export const selectOrderTotal = (state, address) => {
+  return selectSubtotal(state) + selectShipping(state, address)
 }
 
 // Helper function to format price from cents

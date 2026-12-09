@@ -51,15 +51,43 @@ function harness({ repeat = false, sales = [] } = {}) {
     },
   }
   const stripe = { tax: { calculations: { create: async params => { testData.taxCalls.push(params); return { id: 'tax_fixture', tax_amount_exclusive: 123 } } } } }
+  // Keep the real page, input handlers and pricing, while allowing the address
+  // state to survive server renders without running network/abandonment effects.
+  const fixtureReact = { ...React, useState(initial) {
+    if (initial && typeof initial === 'object' && 'address1' in initial && 'country' in initial) {
+      testData.customer ??= { ...initial }
+      return [testData.customer, update => { testData.customer = typeof update === 'function' ? update(testData.customer) : update }]
+    }
+    return React.useState(initial)
+  } }
+  const fixtureRequire = id => id === 'react' ? fixtureReact : require(id)
   const module = { exports: {} }
-  runInNewContext(compiled.outputFiles[0].text, { module, exports: module.exports, require, testData, window: { sessionStorage: { getItem: () => null } }, console, setTimeout() {}, clearTimeout() {} })
+  runInNewContext(compiled.outputFiles[0].text, { module, exports: module.exports, require: fixtureRequire, testData, window: { sessionStorage: { getItem: () => null } }, console, setTimeout() {}, clearTimeout() {} })
   const s = module.exports, store = s.useCartStore
   s.seedStorefrontPricing(testData.products, sales)
   const add = (p, qty) => store.getState().addItem({ ...p, price_cents: p.base_price_cents }, qty)
   const items = () => store.getState().items
   const render = (lines = items(), pricesLocked = false) => renderToStaticMarkup(React.createElement(s.Lines, { items: lines, pricesLocked }))
   const quote = async (discountCode = null) => s.priceCheckout(testData.db, stripe, { items: items().map(({ productId, quantity }) => ({ productId, quantity })), customer: { email: 'fixture@invalid.test', address1: '123 Fixture', city: 'Houston', state: 'TX', zip: '77001', country: 'US' }, discountCode })
-  return { ...s, store, add, items, render, quote, testData }
+  const checkoutView = () => {
+    Object.assign(store.getInitialState(), store.getState())
+    let tree
+    function Capture() { tree = s.Checkout(); return tree }
+    const html = renderToStaticMarkup(React.createElement(Capture))
+    const inputs = new Map()
+    function walk(node) {
+      if (Array.isArray(node)) return node.forEach(walk)
+      if (!React.isValidElement(node)) return
+      if (node.type === 'input') inputs.set(node.props.name, node.props)
+      walk(node.props.children)
+    }
+    walk(tree)
+    return { html, change: (name, value) => {
+      assert.ok(inputs.has(name), `Missing input ${name}`)
+      inputs.get(name).onChange({ target: { name, value } })
+    } }
+  }
+  return { ...s, store, add, items, render, quote, checkoutView, testData }
 }
 const amounts = html => [...html.matchAll(/data-testid="checkout-line-total"[^>]*>([^<]+)</g)].map(m => Math.round(Number(m[1].replace(/[$,]/g, '')) * 100))
 const plain = value => JSON.parse(JSON.stringify(value))
@@ -97,6 +125,21 @@ test('server-quoted shipping-step lines override stale client catalog and sale s
   assert.equal(amounts(s.render(lines, true)).reduce((sum, n) => sum + n, 0), priced.subtotalCents)
   assert.notDeepEqual(amounts(s.render()), amounts(s.render(lines, true)))
   assert.equal(s.items()[0].price, 500, 'display correction does not rewrite persisted cart base prices')
+})
+
+test('actual checkout updates shipping and total immediately when the destination changes', () => {
+  const s = harness(); s.add(cutter, 1)
+  const shipping = html => html.match(/<span>(?:Estimated shipping|Shipping)<\/span>\s*<span[^>]*>([^<]+)<\/span>/)?.[1]
+  let view = s.checkoutView()
+  assert.equal(shipping(view.html), '$14.95')
+  assert.match(view.html, /Contiguous U\.S\. estimate/)
+  for (const [state, expectedFee, expectedTotal] of [['TX', '$14.95', '$39.95'], ['Alaska', '$20.00', '$45.00'], ['tx', '$14.95', '$39.95']]) {
+    view.change('state', state)
+    view = s.checkoutView()
+    assert.equal(shipping(view.html), expectedFee, state)
+    assert.ok(view.html.includes(expectedTotal), `${state} total must include the displayed shipping`)
+  }
+  assert.equal(s.testData.taxCalls.length, 0, 'rendering estimates does not create tax calculations or payments')
 })
 
 test('sale rounding, coupon/loyalty stacking and tax allocation stay consistent with server pricing', async () => {

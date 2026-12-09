@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { formatPrice, MIN_ORDER_QUANTITY, SHIPPING_FEE, FREE_SHIPPING_THRESHOLD } from '../../stores/cartStore'
+import { formatPrice, MIN_ORDER_QUANTITY, SHIPPING_FEE, SMALL_ORDER_SHIPPING_FEE, SMALL_ORDER_THRESHOLD, FREE_SHIPPING_THRESHOLD } from '../../stores/cartStore'
 import { useStorefrontProducts } from '../../hooks/useStorefrontProducts'
 import {
   CABLE_SLUGS,
@@ -69,14 +69,14 @@ export function CableOrderSummary({ selection, minQuantity, step }) {
           Includes {sale.name} (−{sale.percent}%), applied after volume pricing.
         </p>
       )}
-      <p className="text-gray-300 mt-2">Shipping: {shipping.free ? 'FREE for this selection' : `${formatPrice(shipping.shippingCents)} for this selection alone`}. Tax calculated at checkout.</p>
+      <p className="text-gray-300 mt-2">Shipping: {shipping.free ? 'FREE for this selection' : `${formatPrice(shipping.shippingCents)} estimated for this selection to the contiguous U.S.`}. Tax calculated at checkout.</p>
       <details className="mt-2 text-gray-400">
         <summary className="cursor-pointer min-h-[44px] py-3 text-yellow-400 underline underline-offset-4">Shipping &amp; pricing details</summary>
         <p className="text-gray-400 mt-2" data-testid="cable-shipping-line">
-          Shipping: {formatPrice(SHIPPING_FEE)} per order, free when the merchandise subtotal is {formatPrice(FREE_SHIPPING_THRESHOLD)} or more.{' '}
+          Contiguous U.S.: {formatPrice(SMALL_ORDER_SHIPPING_FEE)} below {formatPrice(SMALL_ORDER_THRESHOLD)}; {formatPrice(SHIPPING_FEE)} from {formatPrice(SMALL_ORDER_THRESHOLD)} to {formatPrice(FREE_SHIPPING_THRESHOLD - 1)}. Other supported U.S. destinations: {formatPrice(SHIPPING_FEE)} below {formatPrice(FREE_SHIPPING_THRESHOLD)}. Free U.S. shipping at {formatPrice(FREE_SHIPPING_THRESHOLD)} or more.{' '}
           {shipping.free
             ? 'This selection alone reaches free shipping.'
-            : `On its own, this selection adds ${formatPrice(shipping.shippingCents)} shipping; ${formatPrice(shipping.remainingCents)} more merchandise reaches free shipping.`}
+            : `${formatPrice(shipping.remainingCents)} more merchandise reaches free shipping. The final shipping rate is confirmed at checkout.`}
         </p>
         <p className="text-gray-500 mt-1" data-testid="cable-rules-line">
           Volume tier is set by this cable's quantity; all applicable active sales stack after it and is already included above.

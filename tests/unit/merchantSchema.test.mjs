@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { productStructuredData, merchantOrganization, POLICY_URL, RETURN_POLICY_ID, SHIPPING_SERVICE_ID } from '../../src/lib/merchantSchema.js'
+import { CONTIGUOUS_US_REGIONS, OTHER_US_REGIONS, computeShipping } from '../../supabase/functions/_shared/shippingPolicy.js'
 
 const cable = { id: '1', slug: 'driveshaft-cable', name: 'Driveshaft Cable', sku: 'KTDC-001', base_price_cents: 300, min_order_quantity: 10, order_quantity_step: 10, tiers: [{min: 200, price: 245}], images: ['/standard.jpg'], short_description: 'Cable for driveshaft tie-up' }
 const bolt = { ...cable, id: '3', slug: 'value-brake-caging-bolt', name: 'Value Brake Caging Bolt (10-Pack)', base_price_cents: 2199, min_order_quantity: 1, order_quantity_step: 1 }
@@ -40,21 +41,60 @@ test('the active price comes from the same minimum-quantity calculation as the p
   assert.equal(sale.shippingDetails.hasShippingService['@id'], SHIPPING_SERVICE_ID)
 })
 
-test('merchant policies encode exact threshold, approved returns and handling without inventing transit or restrictions', () => {
-  const org = merchantOrganization({shippingFeeCents: 2000, freeShippingThresholdCents: 60000, includePolicies: true})
-  const [paid, free] = org.hasShippingService.shippingConditions
+test('merchant policies encode shipping tiers, approved returns and handling without inventing transit or restrictions', () => {
+  const org = merchantOrganization({includePolicies: true})
+  const [paid, small, free] = org.hasShippingService.shippingConditions
   assert.equal(paid.orderValue.maxValue, 599.99)
   assert.equal(paid.shippingRate.value, 20)
+  assert.equal(small.orderValue.minValue, 0)
+  assert.equal(small.orderValue.maxValue, 199.99)
+  assert.equal(small.shippingRate.value, 14.95)
+  assert.equal(new Set(small.shippingDestination.addressRegion).size, 49)
+  assert.deepEqual(small.shippingDestination.addressRegion, CONTIGUOUS_US_REGIONS)
+  assert.ok(small.shippingDestination.addressRegion.includes('DC'))
+  assert.ok(OTHER_US_REGIONS.every(region => !small.shippingDestination.addressRegion.includes(region)))
   assert.equal(free.orderValue.minValue, 600)
   assert.equal(free.shippingRate.value, 0)
   assert.deepEqual(org.hasShippingService.handlingTime.duration, {'@type':'QuantitativeValue', value: 1, unitCode: 'DAY'})
   assert.equal(paid.transitTime, undefined)
+  assert.equal(small.transitTime, undefined)
   assert.equal(free.transitTime, undefined)
   assert.equal(org.hasMerchantReturnPolicy.merchantReturnDays, 90)
   assert.equal(org.hasMerchantReturnPolicy.returnFees, 'https://schema.org/ReturnFeesCustomerResponsibility')
   assert.equal(org.hasMerchantReturnPolicy.restockingFee, 20)
   for (const field of ['itemCondition', 'refundType', 'returnShippingFeesAmount']) assert.equal(org.hasMerchantReturnPolicy[field], undefined)
   assert.equal(org.hasMerchantReturnPolicy.merchantReturnLink, POLICY_URL+'#returns')
+})
+
+test('Google lowest-applicable-rate semantics match checkout at every tier in every supported region', () => {
+  const conditions = merchantOrganization({includePolicies: true}).hasShippingService.shippingConditions
+  const schemaRate = (subtotalCents, state, country = 'US') => {
+    const applicable = conditions.filter(condition => {
+      const destination = condition.shippingDestination
+      const value = subtotalCents / 100
+      return destination.addressCountry === country
+        && (!destination.addressRegion || destination.addressRegion.includes(state))
+        && value >= condition.orderValue.minValue
+        && value <= (condition.orderValue.maxValue ?? Infinity)
+    })
+    return applicable.length ? Math.round(Math.min(...applicable.map(condition => condition.shippingRate.value)) * 100) : null
+  }
+  for (const state of [...CONTIGUOUS_US_REGIONS, ...OTHER_US_REGIONS]) {
+    for (const subtotal of [1, 19999, 20000, 59999, 60000, 90000]) {
+      assert.equal(schemaRate(subtotal, state), computeShipping(subtotal, {state, country:'US'}), `${state} at ${subtotal} cents`)
+    }
+  }
+  assert.equal(schemaRate(19999, 'TX'), 1495)
+  assert.equal(schemaRate(20000, 'TX'), 2000)
+  assert.equal(schemaRate(19999, 'AK'), 2000)
+  assert.equal(schemaRate(60000, 'AP'), 0)
+  assert.equal(schemaRate(19999, 'ON', 'CA'), null, 'U.S. conditions do not promise shipping to Canada')
+  for (const condition of conditions) {
+    assert.equal(condition.shippingDestination.addressCountry, 'US', 'no worldwide fallback')
+    assert.equal(condition.shippingDestination.postalCode, undefined, 'do not mix region and postal definitions')
+    assert.equal(condition.orderValue.currency, 'USD')
+    assert.equal(condition.shippingRate.currency, 'USD')
+  }
 })
 
 test('public images are absolute and no manufacturer identifiers or reviews are invented', () => {

@@ -22,8 +22,51 @@ test('actual server price preserves volume tiers, sales, loyalty/code stacking a
 })
 test('new customer code remains five percent and shipping/tax are separate from discounted merchandise',async()=>{
  const f=fixture({product:'cutter'});const p=await priceCheckout(f.db,f.stripe,f.input)
- assert.equal(p.subtotalCents,2500);assert.equal(p.discountCents,125);assert.equal(p.discountSource,'code');assert.equal(p.shippingCents,2000);assert.equal(p.taxCents,200);assert.equal(p.totalCents,4575)
+ assert.equal(p.subtotalCents,2500);assert.equal(p.discountCents,125);assert.equal(p.discountSource,'code');assert.equal(p.shippingCents,1495);assert.equal(p.taxCents,200);assert.equal(p.totalCents,4070)
  assert.equal(f.taxes[0].line_items[0].amount,2375)
+ assert.equal(f.taxes[0].shipping_cost.amount,1495,'Stripe Tax receives the destination-priced shipping amount')
+})
+
+test('actual server quote uses exact shipping boundaries before separate loyalty and coupon discounts',async()=>{
+ for(const [subtotal,shipping] of [[19999,1495],[20000,2000],[59999,2000],[60000,0]]){
+  const f=fixture({repeat:true,product:'cutter'})
+  f.products.cutter.base_price_cents=subtotal
+  const p=await priceCheckout(f.db,f.stripe,f.input)
+  assert.equal(p.subtotalCents,subtotal)
+  assert.equal(p.discountCents,Math.round(subtotal*.10)+Math.round(subtotal*.05))
+  assert.equal(p.shippingCents,shipping,`subtotal ${subtotal} stays in its tier despite discounts`)
+  assert.equal(p.totalCents,subtotal-p.discountCents+shipping+200)
+  assert.equal(f.taxes[0].shipping_cost?.amount||0,shipping)
+ }
+})
+
+test('actual server quote recalculates destination rates and keeps incomplete-address probes free of tax side effects',async()=>{
+ const f=fixture({product:'cutter'});f.input.customer.email='';f.input.customer.zip='';f.input.discountCode=''
+ for(const [state,fee] of [['TX',1495],['Alaska',2000],[' hAwAiI ',2000],['PR',2000],['Armed Forces Pacific',2000],['District of Columbia',1495],['',1495],['TXX',2000],['Texas',1495]]){
+  f.input.customer.state=state
+  const p=await priceCheckout(f.db,f.stripe,f.input)
+  assert.equal(p.shippingCents,fee,state)
+  assert.equal(p.taxCalculationId,null)
+  assert.equal(p.taxCents,0)
+ }
+ assert.equal(f.taxes.length,0,'missing ZIP must not create a Stripe Tax calculation')
+ assert.equal(f.calls.length,0,'missing email must not look up customers')
+})
+
+test('mixed-product volume prices and active sales determine shipping before order discounts',async()=>{
+ const f=fixture({repeat:true,sale:true,product:'cutter'})
+ f.input.items=[{productId:'cable',quantity:50},{productId:'cutter',quantity:2}]
+ const p=await priceCheckout(f.db,f.stripe,f.input)
+ assert.equal(p.subtotalCents,18000,'the active sale moves the $200 merchandise basket below the small-order threshold')
+ assert.equal(p.shippingCents,1495)
+ assert.equal(p.discountCents,2700,'loyalty and coupon apply after the qualifying subtotal')
+ assert.equal(p.totalCents,16995)
+ const noSale=fixture({repeat:true,product:'cutter'});noSale.input.items=f.input.items
+ const regular=await priceCheckout(noSale.db,noSale.stripe,noSale.input)
+ assert.equal(regular.subtotalCents,20000)
+ assert.equal(regular.discountCents,3000)
+ assert.equal(regular.shippingCents,2000,'a separate discount cannot turn a $200 basket into a small-order rate')
+ assert.equal(regular.totalCents,19200)
 })
 test('stock, hidden products, invalid quantities and unavailable loyalty lookup fail before payment',async()=>{
  const f=fixture({lookupError:true});await assert.rejects(()=>priceCheckout(f.db,f.stripe,f.input),/verify pricing/)

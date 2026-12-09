@@ -1,11 +1,11 @@
 import {
-  SHIPPING_FEE,
   FREE_SHIPPING_THRESHOLD,
   REPEAT_CUSTOMER_DISCOUNT,
   getPriceForQuantity,
   getTierPriceForQuantity,
   getActiveSaleForProduct,
 } from '../stores/cartStore'
+import { computeShipping } from '../../supabase/functions/_shared/shippingPolicy.js'
 
 // Purchase-clarity helpers for the two cable product pages only (Standard and
 // XL). Everything here is display logic: prices, sales, shipping and discount
@@ -32,14 +32,14 @@ export function cableSelectionPricing(product, quantity) {
   }
 }
 
-// Same rule as cartStore.selectShipping / checkout: flat fee below the
-// threshold, free at or above it, judged on the merchandise subtotal (after
-// volume and sale pricing, before the returning-customer or code discount).
-export function shippingForMerchandise(merchandiseCents) {
-  const free = merchandiseCents >= FREE_SHIPPING_THRESHOLD
+// The product page estimates contiguous-U.S. shipping until checkout has a
+// destination. Eligibility uses merchandise before loyalty or code discounts.
+export function shippingForMerchandise(merchandiseCents, address) {
+  const shippingCents = computeShipping(merchandiseCents, address)
+  const free = shippingCents === 0
   return {
     free,
-    shippingCents: free ? 0 : SHIPPING_FEE,
+    shippingCents,
     remainingCents: free ? 0 : FREE_SHIPPING_THRESHOLD - merchandiseCents,
   }
 }

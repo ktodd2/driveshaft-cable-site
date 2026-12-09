@@ -66,6 +66,8 @@ function totals(s, subtotal, shipping) {
   const html = s.view().html
   assert.ok(html.includes(s.formatPrice(subtotal)))
   assert.ok(html.includes(s.formatPrice(subtotal + shipping)))
+  const displayedShipping = html.match(/<span>(?:Estimated shipping|Shipping)<\/span>\s*<span[^>]*>([^<]+)<\/span>/)?.[1]
+  assert.equal(displayedShipping, shipping === 0 ? 'FREE' : s.formatPrice(shipping), 'visible shipping matches the amount included in the total')
 }
 
 test('cart buttons update line pricing and totals across tiers, even before a rerender', () => {
@@ -74,11 +76,11 @@ test('cart buttons update line pricing and totals across tiers, even before a re
   for (let i = 0; i < 4; i++) plus.onClick()
   assert.equal(quantity(s, cable), 50)
   assert.equal(s.getPriceForQuantity(cable.id, 50), 290)
-  totals(s, 14500, 2000)
+  totals(s, 14500, 1495)
   assert.match(s.view().html, /data-testid="cart-line-total">\$145\.00/)
   s.view().button(decrease(cable)).onClick()
   assert.equal(quantity(s, cable), 40)
-  totals(s, 12000, 2000)
+  totals(s, 12000, 1495)
 })
 
 test('minimum disables subtract, guards stale clicks and preserves low-stock exceptions', () => {
@@ -121,7 +123,7 @@ test('sales apply after tier changes, and quantity edits retain recovery coupons
   s.testData.sales = [{ id: 'fixture', name: 'Fixture sale', is_active: true, scope: 'sitewide', discount_percent: 10, starts_at: '2000-01-01', ends_at: '2999-01-01' }]
   await s.store.getState().loadSales()
   s.view().button(increase(cable)).onClick()
-  totals(s, 13050 + 1979, 2000)
+  totals(s, 13050 + 1979, 1495)
   assert.equal(s.getPriceForQuantity(cable.id, 50), 261)
   const saved = JSON.parse(s.saved.get('ktodd-cart')).state
   assert.equal(saved.items.find(i => i.productId === cable.id).quantity, 50)
@@ -143,4 +145,14 @@ test('remove, checkout navigation and clear cart remain available after quantity
   s.view().button('Clear Cart').onClick()
   assert.equal(s.store.getState().items.length, 0)
   assert.match(s.view().html, /YOUR CART IS EMPTY/)
+})
+
+test('cart quantity edits cross the small-order threshold in both directions', () => {
+  const s = harness(); s.add(cutter, 7)
+  totals(s, 17500, 1495)
+  assert.match(s.view().html, /Contiguous U\.S\. estimate/)
+  s.view().button(increase(cutter)).onClick()
+  totals(s, 20000, 2000)
+  s.view().button(decrease(cutter)).onClick()
+  totals(s, 17500, 1495)
 })

@@ -84,7 +84,7 @@ serve(async (req) => {
       (sum, l) => sum + l.unitPrice * l.quantity,
       0
     )
-    const shippingCents = computeShipping(subtotalCents)
+    const shippingCents = computeShipping(subtotalCents, shippingAddress)
 
     const { taxCents, calculationId } = await createTaxCalculation(
       stripe, linePrices, subtotalCents, shippingCents, discountCents, shippingAddress,

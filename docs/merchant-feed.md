@@ -103,16 +103,22 @@ Once authorized account access exists, use the feed for English, USD, United
 States free listings, avoiding duplicate sources. Configure current published
 account-level policies from [shipping and returns](https://driveshaftcable.com/shipping-returns):
 
-- Shipping is $20 below a $600 merchandise subtotal and free at $600 or more.
-  The threshold uses merchandise after volume/public sales and before loyalty
-  or code savings. Orders dispatch by UPS Ground the next business day, Monday–Friday.
+- Lower 48 states and DC: shipping is $14.95 below a $200 merchandise subtotal,
+  $20 from $200 through $599.99, and free at $600 or more.
+  Other supported U.S. destinations (Alaska, Hawaii, territories and military
+  addresses) retain $20 below $600 and free shipping at $600 or more.
+  Thresholds use merchandise after volume/public sales and before separate loyalty,
+  code or referral savings, excluding tax and shipping. Orders dispatch by UPS Ground the next business day, Monday–Friday.
   Use carrier-calculated UPS Ground transit estimates in Merchant Center.
 - Returns are by mail for new, unused items within 90 days after delivery,
   with a 20% restocking fee; customer pays return shipping. Contact admin@driveshaftcable.com. Approved refunds are issued
   within five business days. New/unused condition and the 20% restocking fee were confirmed by the owner on December 5. Returns are for refunds only; exchanges are not offered.
 
 The feed intentionally has no per-product flat shipping override that would
-erase the $600 order-level threshold, nor invented policy labels. Configure and
+erase the regional rates or $600 order-level threshold, nor invented policy labels.
+Website code and shipping structured data do not update account-level Merchant
+Center or Search Console shipping settings; those settings can override the markup.
+Configure and
 read back account policies, fetch processing and each free-listing approval
 state before representing products as approved.
 
@@ -130,3 +136,4 @@ private data, GET/HEAD semantics and noncacheable failures.
 - [Identifier exists](https://support.google.com/merchants/answer/6324478?hl=en)
 - [Scheduled source fetches](https://support.google.com/merchants/answer/14991445?hl=en)
 - [Free listings](https://support.google.com/merchants/answer/13889434?hl=en)
+- [Shipping policy configuration precedence](https://developers.google.com/search/docs/appearance/structured-data/shipping-policy#combining-multiple-shipping-configurations)

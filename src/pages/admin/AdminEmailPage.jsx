@@ -4,10 +4,15 @@ import EmailHealth from '../../components/admin/EmailHealth'
 import React, { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
+import { SHIPPING_FEE, SMALL_ORDER_SHIPPING_FEE, SMALL_ORDER_THRESHOLD, FREE_SHIPPING_THRESHOLD } from '../../../supabase/functions/_shared/shippingPolicy.js'
 
 // ---------------------------------------------------------------------------
 // Email templates
 // ---------------------------------------------------------------------------
+
+const shippingMoney = cents => `$${(cents / 100).toFixed(2)}`
+const freeShippingLabel = shippingMoney(FREE_SHIPPING_THRESHOLD)
+const shippingSummary = `U.S. shipping is free on merchandise subtotals of ${freeShippingLabel} or more. In the lower 48 states and DC, shipping is ${shippingMoney(SMALL_ORDER_SHIPPING_FEE)} below ${shippingMoney(SMALL_ORDER_THRESHOLD)} and ${shippingMoney(SHIPPING_FEE)} from ${shippingMoney(SMALL_ORDER_THRESHOLD)} to ${shippingMoney(FREE_SHIPPING_THRESHOLD - 1)}. Other supported U.S. destinations are ${shippingMoney(SHIPPING_FEE)} below ${freeShippingLabel}.`
 
 const TEMPLATES = {
   restock60: { label: '60-Day Customer Restock', description: 'Selects eligible customers who have not ordered in 60 days', subject: '', html: '' },
@@ -154,7 +159,7 @@ const TEMPLATES = {
                   <td style="color:#eab308;font-size:14px;font-weight:bold;padding:10px 12px;">$2.90 / ea</td>
                 </tr>
               </table>
-              <p style="color:#d1d5db;font-size:15px;margin:0 0 8px;">Free shipping on orders over $600 — $20 flat rate under that.</p>
+              <p style="color:#d1d5db;font-size:15px;margin:0 0 8px;">${shippingSummary}</p>
               <p style="color:#d1d5db;font-size:15px;margin:0 0 24px;">Returning customers receive an additional 10% loyalty discount that stacks on top of volume pricing automatically.</p>
               <table width="100%" cellpadding="0" cellspacing="0">
                 <tr>
@@ -253,7 +258,7 @@ const TEMPLATES = {
             <td style="padding:32px;">
               <p style="color:#d1d5db;font-size:16px;margin:0 0 16px;">[Customize this section with your seasonal offer details.]</p>
               <p style="color:#d1d5db;font-size:16px;margin:0 0 16px;">Example: Order before December 15th for guaranteed delivery by Christmas. Whether you're stocking up for the new year or taking advantage of end-of-year budget, now is the right time to buy.</p>
-              <p style="color:#d1d5db;font-size:16px;margin:0 0 24px;">All orders ship free. Returning customers save an additional 10% automatically at checkout.</p>
+              <p style="color:#d1d5db;font-size:16px;margin:0 0 24px;">U.S. orders with a merchandise subtotal of ${freeShippingLabel} or more ship free. Returning customers save an additional 10% automatically at checkout.</p>
               <table width="100%" cellpadding="0" cellspacing="0">
                 <tr>
                   <td align="center" style="padding-top:16px;">
@@ -302,7 +307,7 @@ const TEMPLATES = {
             <td style="padding:32px;">
               <p style="color:#d1d5db;font-size:16px;margin:0 0 16px;">[Describe your new product or improvement here.]</p>
               <p style="color:#d1d5db;font-size:16px;margin:0 0 16px;">Highlight what's new, why it matters, and how it benefits the customer. Keep it focused and specific — what problem does this solve, and how does it make their operation easier?</p>
-              <p style="color:#d1d5db;font-size:16px;margin:0 0 24px;">As always, all orders ship free and returning customers receive a 10% loyalty discount at checkout.</p>
+              <p style="color:#d1d5db;font-size:16px;margin:0 0 24px;">U.S. orders with a merchandise subtotal of ${freeShippingLabel} or more ship free, and returning customers receive a 10% loyalty discount at checkout.</p>
               <table width="100%" cellpadding="0" cellspacing="0">
                 <tr>
                   <td align="center" style="padding-top:16px;">
@@ -441,7 +446,7 @@ const TEMPLATES = {
             <td style="padding:32px;">
               <p style="color:#d1d5db;font-size:16px;margin:0 0 16px;">Driveshaft Cables are engineered for heavy-duty use and trusted by fleet operators across the country.</p>
               <p style="color:#d1d5db;font-size:16px;margin:0 0 16px;">When you're managing a fleet, you can't afford downtime from inferior parts. Every Driveshaft Cable is built to spec and ships fast — so your vehicles stay on the road and your operation stays on schedule.</p>
-              <p style="color:#d1d5db;font-size:16px;margin:0 0 24px;">With volume pricing starting at just $2.90/unit, free shipping on orders over $600, and a 10% loyalty discount for returning customers — we're built to keep your fleet moving.</p>
+              <p style="color:#d1d5db;font-size:16px;margin:0 0 24px;">With volume pricing starting at just $2.90/unit, free U.S. shipping on merchandise subtotals of ${freeShippingLabel} or more, and a 10% loyalty discount for returning customers — we're built to keep your fleet moving.</p>
               <table width="100%" cellpadding="0" cellspacing="0">
                 <tr>
                   <td align="center" style="padding-top:16px;">
@@ -468,8 +473,8 @@ const TEMPLATES = {
 
   freeShipping: {
     label: 'Free Shipping',
-    description: 'Highlight free shipping on orders over $600',
-    subject: 'Free shipping on orders over $600 — Driveshaft Cable',
+    description: `Highlight free U.S. shipping at ${freeShippingLabel} or more`,
+    subject: `Free U.S. shipping at ${freeShippingLabel} or more — Driveshaft Cable`,
     html: `<!DOCTYPE html>
 <html>
 <head>
@@ -483,12 +488,13 @@ const TEMPLATES = {
         <table width="600" cellpadding="0" cellspacing="0" style="background-color:#1a1a1a;border:1px solid #333;">
           <tr>
             <td style="background-color:#eab308;padding:24px;text-align:center;">
-              <h1 style="margin:0;color:#000;font-size:24px;font-weight:bold;letter-spacing:2px;">FREE SHIPPING ON ORDERS OVER $600</h1>
+              <h1 style="margin:0;color:#000;font-size:24px;font-weight:bold;letter-spacing:2px;">FREE U.S. SHIPPING AT ${freeShippingLabel} OR MORE</h1>
             </td>
           </tr>
           <tr>
             <td style="padding:32px;">
-              <p style="color:#d1d5db;font-size:16px;margin:0 0 16px;">Hit $600 in your cart and shipping is on us — no codes, no fine print. Under $600 ships flat $20 anywhere in the U.S.</p>
+              <p style="color:#d1d5db;font-size:16px;margin:0 0 16px;">${shippingSummary}</p>
+              <p style="color:#d1d5db;font-size:14px;margin:0 0 16px;">Rates use the merchandise subtotal after volume pricing and sales, before loyalty, discount-code or referral savings, excluding tax and shipping. <a href="https://driveshaftcable.com/shipping-returns#shipping" style="color:#eab308;">View shipping details</a>.</p>
               <p style="color:#d1d5db;font-size:16px;margin:0 0 16px;">With volume pricing starting at $2.90/unit, the threshold is easier to hit than you'd think — and the bigger your order, the bigger the per-unit savings.</p>
               <p style="color:#d1d5db;font-size:16px;margin:0 0 24px;">Combined with our 10% loyalty discount for returning customers, there's never been a better time to stock up. Savings stack — and so do the units.</p>
               <table width="100%" cellpadding="0" cellspacing="0">

@@ -5,7 +5,7 @@ import PolicyLinks from '../components/common/PolicyLinks'
 import ProductDemo from '../components/common/ProductDemo'
 import React, { useState, useEffect } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { useCartStore, formatPrice, getPriceForQuantity, getTierPriceForQuantity, getActiveSaleForProduct, MIN_ORDER_QUANTITY, ORDER_QUANTITY_STEP, SHIPPING_FEE, FREE_SHIPPING_THRESHOLD } from '../stores/cartStore'
+import { useCartStore, formatPrice, getPriceForQuantity, getTierPriceForQuantity, getActiveSaleForProduct, MIN_ORDER_QUANTITY, ORDER_QUANTITY_STEP, SHIPPING_FEE, SMALL_ORDER_SHIPPING_FEE, SMALL_ORDER_THRESHOLD, FREE_SHIPPING_THRESHOLD } from '../stores/cartStore'
 import SaleCountdown from '../components/common/SaleCountdown'
 import { useInventory } from '../hooks/useInventory'
 import { useStorefrontProduct } from '../hooks/useStorefrontProduct'
@@ -313,7 +313,7 @@ function ProductDetailPage() {
                 </div>
               )}
 
-              {!isCable && <p className="text-gray-400 text-sm mb-4">Shipping: {formatPrice(SHIPPING_FEE)} per order; free at {formatPrice(FREE_SHIPPING_THRESHOLD)} merchandise subtotal. Tax calculated at checkout.</p>}
+              {!isCable && <p className="text-gray-400 text-sm mb-4">Lower 48 + DC shipping: {formatPrice(SMALL_ORDER_SHIPPING_FEE)} below {formatPrice(SMALL_ORDER_THRESHOLD)}; {formatPrice(SHIPPING_FEE)} from {formatPrice(SMALL_ORDER_THRESHOLD)} to {formatPrice(FREE_SHIPPING_THRESHOLD - 1)}. Other U.S. destinations: {formatPrice(SHIPPING_FEE)} below {formatPrice(FREE_SHIPPING_THRESHOLD)}. Free U.S. shipping at {formatPrice(FREE_SHIPPING_THRESHOLD)} or more in merchandise. Tax calculated at checkout. <Link to="/shipping-returns#shipping" className="text-yellow-400 underline">Shipping details</Link></p>}
 
               {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row gap-4 mb-8">

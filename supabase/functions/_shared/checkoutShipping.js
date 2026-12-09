@@ -39,6 +39,17 @@ const matches = (table, input) => {
   return Object.entries(table).some(([code, name]) => v === code.toLowerCase() || v === name)
 }
 
+// Reuse the checkout's supported destinations for rate selection and public
+// policy markup. A pack/product or payment path must not invent its own list.
+export const OTHER_US_REGIONS = Object.freeze(['AK', 'HI', 'PR', 'GU', 'VI', 'AS', 'MP', 'AA', 'AE', 'AP'])
+export const CONTIGUOUS_US_REGIONS = Object.freeze(Object.keys(US_STATES).filter(code => !OTHER_US_REGIONS.includes(code)))
+
+export function normalizeUSRegion(state) {
+  if (typeof state !== 'string') return null
+  const value = normalizeRegion(state)
+  return Object.entries(US_STATES).find(([code, name]) => value === code.toLowerCase() || value === name)?.[0] || null
+}
+
 // Returns null when the address is shippable, otherwise the reason it isn't:
 // 'canada' (route to Royal Rigging), 'state' or 'zip'.
 export function getShippingAddressProblem({ state = '', zip = '' }) {
@@ -46,7 +57,7 @@ export function getShippingAddressProblem({ state = '', zip = '' }) {
   if (matches(CA_PROVINCES, state) || normalizeRegion(state) === 'canada' || CA_POSTAL.test(z)) {
     return 'canada'
   }
-  if (!matches(US_STATES, state)) return 'state'
+  if (!normalizeUSRegion(state)) return 'state'
   if (!US_ZIP.test(z)) return 'zip'
   return null
 }
