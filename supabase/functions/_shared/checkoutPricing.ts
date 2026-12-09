@@ -13,7 +13,7 @@ export async function priceCheckout(db:any,stripe:any,input:any,{failTaxOpen=fal
   cache.products.set(item.productId,{base_price_cents:product.base_price_cents,tiers:product.tiers||[]})
   lines.push({productId:item.productId,quantity:item.quantity,name:product.name,unitPrice:await getPriceForQuantityFromDb(item.productId,item.quantity,db,cache)})
  }
- const subtotalCents=lines.reduce((sum,line)=>sum+line.quantity*line.unitPrice,0),shippingCents=computeShipping(subtotalCents)
+ const subtotalCents=lines.reduce((sum,line)=>sum+line.quantity*line.unitPrice,0),shippingCents=computeShipping(subtotalCents,input.customer)
  let repeat=false
  if(input.customer.email){const {data,error}=await db.rpc('checkout_repeat_customer',{p_email:input.customer.email});if(error)throw Error('Could not verify pricing. Please try again.');repeat=data===true}
  const loyalty=repeat&&!blocksReturningCustomerDiscount(cache.sales)?Math.round(subtotalCents*REPEAT_CUSTOMER_DISCOUNT):0

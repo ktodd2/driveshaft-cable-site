@@ -72,16 +72,9 @@ const plain = value => JSON.parse(JSON.stringify(value))
 const render = (s, el) => renderToStaticMarkup(el)
 
 // ---------------------------------------------------------------- sources
-test('source rules the copy relies on: shipping, discount stacking, loyalty percent', () => {
+test('source rules the copy relies on: discount stacking and loyalty percent', () => {
   const store = read('src/stores/cartStore.js')
-  assert.match(store, /SHIPPING_FEE = 2000/)
-  assert.match(store, /FREE_SHIPPING_THRESHOLD = 60000/)
-  assert.match(store, /subtotal >= FREE_SHIPPING_THRESHOLD \? 0 : SHIPPING_FEE/)
   assert.match(store, /REPEAT_CUSTOMER_DISCOUNT = 0\.10/)
-  const server = read('supabase/functions/_shared/pricing.ts')
-  assert.match(server, /SHIPPING_FEE = 2000/)
-  assert.match(server, /FREE_SHIPPING_THRESHOLD = 60000/)
-  assert.match(server, /subtotalCents >= FREE_SHIPPING_THRESHOLD \? 0 : SHIPPING_FEE/)
   // Shipping is computed from the merchandise subtotal, before the discount.
   const checkout = read('src/pages/CheckoutPage.jsx')
   assert.match(checkout, /loyaltyBlockedBySale = blocksReturningCustomerDiscount\(getLiveSales\(\)\)/)
@@ -89,7 +82,6 @@ test('source rules the copy relies on: shipping, discount stacking, loyalty perc
   assert.match(checkout, /discountCents = quoteReady\?activeQuote\.discountCents:Math\.min\(subtotal, loyaltyDiscountCents \+ codeDiscountCents\)/)
   assert.match(checkout, /totalCents = quoteReady\?activeQuote\.totalCents:baseTotal - discountCents \+ taxCents/)
   const intent = read('supabase/functions/_shared/checkoutPricing.ts')
-  assert.match(intent, /shippingCents=computeShipping\(subtotalCents\)/)
   assert.match(intent, /baseDiscountCents=Math\.min\(subtotalCents,loyalty\+code\)/)
   const discounts = read('supabase/functions/_shared/discounts.ts')
   assert.match(discounts, /\.eq\('payment_status', 'paid'\)/)
@@ -104,31 +96,43 @@ test('new source files contain no hardcoded prices or catalog price constants', 
 })
 
 // --------------------------------------------------------------- shipping
-test('shipping is $20 below, free at exactly, and free above the threshold', () => {
+test('cart and product estimates follow both shipping thresholds and the supplied destination', () => {
   const s = harness()
   const store = s.useCartStore
-  for (const [cents, free] of [[59999, false], [60000, true], [60001, true]]) {
+  for (const [cents, expected] of [[19999, 1495], [20000, 2000], [59999, 2000], [60000, 0], [60001, 0]]) {
     const row = { id: `ship-${cents}`, slug: `ship-${cents}`, name: 'x', base_price_cents: cents, min_order_quantity: 1, order_quantity_step: 1, tiers: [] }
     store.getState().clearCart()
     store.getState().hydrateStorefrontProducts([row])
     store.getState().addItem({ ...row, price_cents: cents }, 1)
     const fromStore = s.selectShipping(store.getState())
     const fromHelper = s.shippingForMerchandise(cents)
-    assert.equal(fromStore, free ? 0 : 2000, `store @${cents}`)
+    const free = expected === 0
+    assert.equal(fromStore, expected, `store @${cents}`)
     assert.equal(fromHelper.shippingCents, fromStore, `helper agrees with store @${cents}`)
     assert.equal(fromHelper.free, free)
     assert.equal(fromHelper.remainingCents, free ? 0 : 60000 - cents)
+    for (const state of ['AK', 'Hawaii', 'PR', 'AP']) {
+      assert.equal(s.selectShipping(store.getState(), { state }), free ? 0 : 2000)
+      assert.equal(s.shippingForMerchandise(cents, { state }).shippingCents, free ? 0 : 2000)
+    }
   }
+  store.getState().clearCart()
+  assert.equal(s.selectShipping(store.getState()), 0)
+  assert.equal(s.selectOrderTotal(store.getState()), 0)
 })
 
 test('summary shipping text switches exactly at the threshold', () => {
   const s = harness()
   const sel = (merchandiseCents) => ({ quantity: 10, unitCents: merchandiseCents / 10, tierUnitCents: merchandiseCents / 10, sale: null, merchandiseCents })
   const view = (m) => text(render(s, React.createElement(s.CableOrderSummary, { selection: sel(m), minQuantity: 10, step: 10 })))
-  assert.match(view(59990), /adds \$20\.00 shipping; \$0\.10 more merchandise reaches free shipping/)
+  assert.match(view(19990), /Shipping: \$14\.95 estimated for this selection to the contiguous U\.S\./)
+  assert.match(view(20000), /Shipping: \$20\.00 estimated for this selection to the contiguous U\.S\./)
+  assert.match(view(59990), /\$0\.10 more merchandise reaches free shipping/)
   assert.match(view(60000), /This selection alone reaches free shipping/)
   assert.match(view(60010), /This selection alone reaches free shipping/)
-  assert.match(view(60000), /Shipping: \$20\.00 per order, free when the merchandise subtotal is \$600\.00 or more/)
+  assert.match(view(60000), /Contiguous U\.S\.: \$14\.95 below \$200\.00; \$20\.00 from \$200\.00 to \$599\.99/)
+  assert.match(view(60000), /Other supported U\.S\. destinations: \$20\.00 below \$600\.00/)
+  assert.match(view(60000), /Free U\.S\. shipping at \$600\.00 or more/)
 })
 
 // ------------------------------------------------- quantity / tier updates
@@ -312,7 +316,10 @@ test('non-cable pages render their own minimum quantity without cable additions'
   assert.match(t, /Total: \$25\.00/)
   assert.doesNotMatch(t, /Single-Use Product/)
   assert.doesNotMatch(t, /heavy-duty towing|Standard VS XL/i)
-  assert.match(t, /Shipping: \$20\.00 per order; free at \$600\.00 merchandise subtotal/)
+  assert.match(t, /\$14\.95/)
+  assert.match(t, /\$200\.00/)
+  assert.match(t, /\$600\.00/)
+  assert.match(t, /Lower 48 \+ DC shipping/)
   // A different slug that merely resembles a cable slug is also excluded.
   const lookalike = { ...cutter, id: 'x', slug: 'driveshaft-cable-xl-extra' }
   const s2 = harness({ product: lookalike })

@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { merchantOrganization } from '../lib/merchantSchema'
 import SEOHead from '../components/common/SEOHead'
-import { SHIPPING_FEE, FREE_SHIPPING_THRESHOLD, formatPrice } from '../stores/cartStore'
+import { SHIPPING_FEE, SMALL_ORDER_SHIPPING_FEE, SMALL_ORDER_THRESHOLD, FREE_SHIPPING_THRESHOLD, formatPrice } from '../stores/cartStore'
 
 // Shipping, return window, return postage and refund timing confirmed by the owner.
 function ShippingReturnsPage() {
@@ -15,7 +15,7 @@ function ShippingReturnsPage() {
 
   return (
     <div className="pt-24 md:pt-32 bg-ktodd-dark">
-      <SEOHead title="Shipping & Returns" description="Next-business-day shipping, U.S. shipping rates, 90-day returns for new, unused items, a 20% restocking fee and refund information for Driveshaft Cable customers." canonical="/shipping-returns" structuredData={merchantOrganization({ shippingFeeCents: SHIPPING_FEE, freeShippingThresholdCents: FREE_SHIPPING_THRESHOLD, includePolicies: true })} />
+      <SEOHead title="Shipping & Returns" description="Next-business-day shipping, U.S. shipping rates, 90-day returns for new, unused items, a 20% restocking fee and refund information for Driveshaft Cable customers." canonical="/shipping-returns" structuredData={merchantOrganization({ includePolicies: true })} />
       <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 text-gray-300">
         <h1 className="text-4xl sm:text-5xl font-industrial text-white mb-6">SHIPPING &amp; <span className="text-yellow-500">RETURNS</span></h1>
         <nav aria-label="Shipping and returns topics" className="flex flex-wrap gap-4 mb-10 text-yellow-400 underline underline-offset-4">
@@ -25,10 +25,13 @@ function ShippingReturnsPage() {
           <h2 className="text-2xl font-industrial text-white mb-4">U.S. SHIPPING</h2>
           <p className="mb-4">We ship throughout the United States from Houston, Texas.</p>
           <ul className="list-disc pl-6 space-y-2 mb-4">
-            <li>{formatPrice(SHIPPING_FEE)} flat-rate shipping when the merchandise subtotal is below {formatPrice(FREE_SHIPPING_THRESHOLD)}.</li>
-            <li>Free shipping when the merchandise subtotal is {formatPrice(FREE_SHIPPING_THRESHOLD)} or more, including exactly {formatPrice(FREE_SHIPPING_THRESHOLD)}.</li>
+            <li>Lower 48 states and DC: {formatPrice(SMALL_ORDER_SHIPPING_FEE)} shipping when the merchandise subtotal is below {formatPrice(SMALL_ORDER_THRESHOLD)}.</li>
+            <li>Lower 48 states and DC: {formatPrice(SHIPPING_FEE)} shipping when the merchandise subtotal is {formatPrice(SMALL_ORDER_THRESHOLD)} to {formatPrice(FREE_SHIPPING_THRESHOLD - 1)}.</li>
+            <li>Alaska, Hawaii, supported U.S. territories and military addresses: {formatPrice(SHIPPING_FEE)} shipping when the merchandise subtotal is below {formatPrice(FREE_SHIPPING_THRESHOLD)}.</li>
+            <li>Free shipping to all supported U.S. destinations when the merchandise subtotal is {formatPrice(FREE_SHIPPING_THRESHOLD)} or more, including exactly {formatPrice(FREE_SHIPPING_THRESHOLD)}.</li>
           </ul>
-          <p className="mb-4">The shipping threshold uses the merchandise subtotal after volume pricing and active sales, before returning-customer or discount-code savings. Tax is calculated at checkout.</p>
+          <p className="mb-4">Shipping rates use the merchandise subtotal after volume pricing and active sales, before returning-customer, discount-code or referral savings. Shipping and tax do not count toward the thresholds. Tax is calculated at checkout.</p>
+          <p className="mb-4">Product and cart shipping estimates assume the lower 48 states or DC. Your shipping address determines the rate at checkout.</p>
           <p className="mb-4">Orders ship by UPS Ground the next business day. Delivery time after shipment depends on the carrier and destination; use your tracking information for the latest delivery estimate.</p>
           <p>For shipping questions, email <a href="mailto:admin@driveshaftcable.com" className="text-yellow-400 underline">admin@driveshaftcable.com</a>.</p>
           <h3 className="text-xl font-industrial text-white mt-6 mb-3">CANADIAN ORDERS</h3>

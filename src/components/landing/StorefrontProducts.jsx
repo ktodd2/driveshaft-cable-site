@@ -6,6 +6,7 @@ import {
   useCartStore, formatPrice, normalizeDbProduct,
   getPriceForQuantity, getTierPriceForQuantity, getActiveSaleForProduct,
   MIN_ORDER_QUANTITY, ORDER_QUANTITY_STEP,
+  SHIPPING_FEE, SMALL_ORDER_SHIPPING_FEE, SMALL_ORDER_THRESHOLD, FREE_SHIPPING_THRESHOLD,
 } from '../../stores/cartStore'
 import SaleCountdown from '../common/SaleCountdown'
 import { productImageClasses, productImageAlt, volumePricingRows, isBoltPack, priceUnit, quantityUnit, packQuantity } from '../../lib/productPresentation'
@@ -267,7 +268,8 @@ function StorefrontProducts({ compactIntro = false }) {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <h2 className="text-white font-industrial text-lg tracking-[0.06em]">Volume Pricing (per product)</h2>
           <div className="text-sm text-gray-300 space-y-1">
-            <div><span className="text-yellow-500">FREE SHIPPING</span> on orders of $600 or more · $20 flat rate under $600</div>
+            <div>Lower 48 + DC: {formatPrice(SMALL_ORDER_SHIPPING_FEE)} shipping below {formatPrice(SMALL_ORDER_THRESHOLD)}; {formatPrice(SHIPPING_FEE)} from {formatPrice(SMALL_ORDER_THRESHOLD)} to {formatPrice(FREE_SHIPPING_THRESHOLD - 1)}.</div>
+            <div><span className="text-yellow-500">FREE U.S. SHIPPING</span> at {formatPrice(FREE_SHIPPING_THRESHOLD)}+. Other U.S. destinations: {formatPrice(SHIPPING_FEE)} below {formatPrice(FREE_SHIPPING_THRESHOLD)}. <Link to="/shipping-returns#shipping" className="text-yellow-400 underline">Shipping details</Link></div>
             <div>{loyaltySaleNotice ?? <><span className="text-green-400">LOYALTY DISCOUNT</span> — returning customers get an extra 10% off!</>}</div>
           </div>
         </div>

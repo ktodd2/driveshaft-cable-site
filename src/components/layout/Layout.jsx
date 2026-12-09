@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import Header from './Header'
 import Footer from './Footer'
 import MobileActionBar from './MobileActionBar'
 import NewsletterModal from '../newsletter/NewsletterModal'
 import SaleBanner from '../common/SaleBanner'
 import { isMobileBarRoute } from '../../lib/mobileActionBar'
+import { formatPrice, SMALL_ORDER_SHIPPING_FEE, SMALL_ORDER_THRESHOLD, FREE_SHIPPING_THRESHOLD } from '../../stores/cartStore'
 
 function Layout() {
   // We measure ONLY the announcement-bar area (sale banner + free-shipping
@@ -46,7 +47,7 @@ function Layout() {
         <div ref={bannerRef}>
           <SaleBanner />
           <div className="bg-[#120d04] text-yellow-400 text-center py-2 px-4 text-xs sm:text-sm font-semibold tracking-wide border-b border-yellow-500/25">
-            <span className="text-gray-100">FREE SHIPPING</span> on orders of $600 or more &nbsp;&middot;&nbsp; $20 flat rate on orders under $600
+            {formatPrice(SMALL_ORDER_SHIPPING_FEE)} shipping under {formatPrice(SMALL_ORDER_THRESHOLD)} (lower 48 + DC) &nbsp;&middot;&nbsp; <span className="text-gray-100">FREE U.S. SHIPPING</span> at {formatPrice(FREE_SHIPPING_THRESHOLD)}+ &nbsp;&middot;&nbsp; <Link to="/shipping-returns#shipping" className="underline underline-offset-2">Full rates</Link>
           </div>
         </div>
         <Header />

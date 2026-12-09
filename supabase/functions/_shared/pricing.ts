@@ -1,7 +1,8 @@
 import { activeSalesForProduct, saleUnitPrice } from './salePricing.js'
 import { createApiClient } from './supabaseTransport.js'
 import { getSupabaseSecretKey } from './supabaseKeys.js'
-// Server-side mirror of pricing constants from src/stores/cartStore.js.
+// Product pricing shared by server callers; shipping policy is also imported
+// by the storefront so its estimates and authoritative quotes stay aligned.
 //
 // The `products` table in the database is the source of truth at runtime —
 // admin price edits via /admin/products take effect for tax calculations
@@ -17,8 +18,7 @@ import { getSupabaseSecretKey } from './supabaseKeys.js'
 import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.118.0'
 
 export const MIN_ORDER_QUANTITY = 10
-export const SHIPPING_FEE = 2000 // $20.00 in cents
-export const FREE_SHIPPING_THRESHOLD = 60000 // $600.00 in cents
+export { computeShipping, SHIPPING_FEE, SMALL_ORDER_SHIPPING_FEE, SMALL_ORDER_THRESHOLD, FREE_SHIPPING_THRESHOLD } from './shippingPolicy.js'
 
 interface ProductPricing {
   name: string
@@ -61,10 +61,6 @@ export function getPriceForQuantity(productId: string, qty: number): number {
     if (qty >= tier.min) return tier.price
   }
   return pricing.basePrice
-}
-
-export function computeShipping(subtotalCents: number): number {
-  return subtotalCents >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE
 }
 
 // ---- Per-invocation cache (one cron / tax-calc call = one cache) -----------

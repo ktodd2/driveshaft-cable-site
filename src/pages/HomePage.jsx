@@ -10,6 +10,7 @@ import Customers from '../components/landing/Customers'
 import NewsletterInline from '../components/newsletter/NewsletterInline'
 import { merchantOrganization } from '../lib/merchantSchema'
 import SEOHead from '../components/common/SEOHead'
+import { formatPrice, SHIPPING_FEE, SMALL_ORDER_SHIPPING_FEE, SMALL_ORDER_THRESHOLD, FREE_SHIPPING_THRESHOLD } from '../stores/cartStore'
 
 const homeStructuredData = [
   {
@@ -53,15 +54,17 @@ function HomePage() {
       <div className="pt-24 md:pt-32">
         <StorefrontProducts compactIntro />
         <CustomerFeedback />
-        {/* Shipping rate change notice */}
+        {/* Current order-level shipping policy */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
           <div role="note" className="rounded-2xl bg-yellow-500/[0.07] ring-1 ring-inset ring-yellow-500/40 p-5 sm:p-6">
-            <h2 className="text-yellow-400 font-industrial text-lg tracking-[0.06em] mb-2">A Note About Shipping Rates</h2>
+            <h2 className="text-yellow-400 font-industrial text-lg tracking-[0.06em] mb-2">Shipping for Every Order Size</h2>
             <p className="text-gray-300 text-sm sm:text-base leading-relaxed">
-              Carrier shipping costs have gone up considerably, and we've had to adjust our rates to keep up.
-              Orders of <span className="text-white font-semibold">$600 or more</span> still ship <span className="text-yellow-400 font-semibold">FREE</span>.
-              Orders under $600 now ship for a <span className="text-white font-semibold">$20 flat rate</span> anywhere in the U.S.
-              We've held off as long as we could — thank you for your understanding and for your continued business.
+              In the lower 48 states and DC, shipping is <span className="text-white font-semibold">{formatPrice(SMALL_ORDER_SHIPPING_FEE)} below {formatPrice(SMALL_ORDER_THRESHOLD)}</span> and {formatPrice(SHIPPING_FEE)} from {formatPrice(SMALL_ORDER_THRESHOLD)} to {formatPrice(FREE_SHIPPING_THRESHOLD - 1)}.
+              {' '}U.S. orders of <span className="text-white font-semibold">{formatPrice(FREE_SHIPPING_THRESHOLD)} or more</span> ship <span className="text-yellow-400 font-semibold">FREE</span>.
+              {' '}Other supported U.S. destinations ship for {formatPrice(SHIPPING_FEE)} below {formatPrice(FREE_SHIPPING_THRESHOLD)}.
+            </p>
+            <p className="text-gray-400 text-sm leading-relaxed mt-3">
+              Rates use your merchandise subtotal after volume pricing and sales, before loyalty, discount-code or referral savings. <Link to="/shipping-returns#shipping" className="text-yellow-400 underline underline-offset-2">View shipping details</Link>.
             </p>
           </div>
         </div>

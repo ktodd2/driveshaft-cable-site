@@ -6,7 +6,8 @@ import React, { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { loadStripe } from '@stripe/stripe-js'
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js'
-import { useCartStore, getPriceForQuantity, getLiveSales, selectTotalItems, selectSubtotal, selectPricePerUnit, selectShipping, selectOrderTotal, formatPrice, SHIPPING_FEE, FREE_SHIPPING_THRESHOLD, REPEAT_CUSTOMER_DISCOUNT } from '../stores/cartStore'
+import { useCartStore, getPriceForQuantity, getLiveSales, selectTotalItems, selectSubtotal, selectPricePerUnit, formatPrice, REPEAT_CUSTOMER_DISCOUNT } from '../stores/cartStore'
+import { computeShipping } from '../../supabase/functions/_shared/shippingPolicy.js'
 import { blocksReturningCustomerDiscount } from '../../supabase/functions/_shared/salePricing.js'
 import { getShippingAddressProblem, SHIPPING_ADDRESS_MESSAGES } from '../lib/shippingAddress'
 import { supabase } from '../lib/supabase'
@@ -151,8 +152,10 @@ function CheckoutPage() {
   const [validatingCode, setValidatingCode] = useState(false)
   const [codeError, setCodeError] = useState(null)
 
-  const cartShippingCents = useCartStore(selectShipping)
-  const baseTotal = useCartStore(selectOrderTotal)
+  // Update the estimate immediately when the destination changes, while the
+  // authoritative server quote is pending. Existing payment snapshots stay fixed.
+  const cartShippingCents = items.length ? computeShipping(cartSubtotal, formData) : 0
+  const baseTotal = cartSubtotal + cartShippingCents
   const pricePerUnit = useCartStore(selectPricePerUnit)
 
   // Black Friday excludes loyalty only while its scheduled sale is active.
@@ -811,12 +814,15 @@ function CheckoutPage() {
                     </div>
                   )}
                   <div className="flex justify-between text-gray-400">
-                    <span>Shipping</span>
+                    <span>{step === 1 && !formData.state.trim() && shippingCents > 0 ? 'Estimated shipping' : 'Shipping'}</span>
                     {shippingCents === 0
                       ? <span className="text-green-400 font-bold">FREE</span>
                       : <span className="text-white">{formatPrice(shippingCents)}</span>
                     }
                   </div>
+                  {step === 1 && !formData.state.trim() && shippingCents > 0 && (
+                    <p className="text-gray-400 text-xs">Contiguous U.S. estimate. Enter your state to confirm shipping.</p>
+                  )}
                   <div className="flex justify-between text-gray-400">
                     <span>Tax</span>
                     {isCalculatingTax ? (

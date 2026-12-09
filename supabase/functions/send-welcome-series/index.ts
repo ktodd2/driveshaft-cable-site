@@ -2,6 +2,7 @@ import { observeEmailRun } from '../_shared/emailHealth.js'
 import { isActiveAdmin } from '../_shared/storeAuthorization.js'
 import { createApiClient } from '../_shared/supabaseTransport.js'
 import { getSupabaseSecretKey, getSupabasePublishableKey, hasBackendApiKey } from '../_shared/supabaseKeys.js'
+import { FREE_SHIPPING_THRESHOLD } from '../_shared/shippingPolicy.js'
 // Scheduled every 15 minutes. Sends a 3-email welcome sequence to new
 // newsletter subscribers:
 //
@@ -114,7 +115,7 @@ function buildDay3Html(firstName: string): string {
           </table>
 
           <p style="color:#d1d5db;font-size:16px;margin:0 0 24px;">
-            Plus free shipping on orders over $400.
+            Plus free U.S. shipping on merchandise subtotals of $${(FREE_SHIPPING_THRESHOLD / 100).toFixed(2)} or more, after volume pricing and sales and before loyalty, discount-code or referral savings.
           </p>
 
           <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
