@@ -263,7 +263,7 @@ function StorefrontProducts({ compactIntro = false }) {
   const { products, loading } = useStorefrontProducts()
 
   const pricingInfo = (
-    <div id="volume-pricing" className={`surface-gold p-5 sm:p-6 ${compactIntro ? 'mt-8 scroll-mt-32' : 'mb-8'}`}>
+    <div id="volume-pricing" className={`surface-gold p-5 sm:p-6 ${compactIntro ? 'mt-8 scroll-mt-64' : 'mb-8'}`}>
       <div className="flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <h2 className="text-white font-industrial text-lg tracking-[0.06em]">Volume Pricing (per product)</h2>
