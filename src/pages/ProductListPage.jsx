@@ -4,7 +4,7 @@ import SEOHead from '../components/common/SEOHead'
 import StorefrontProducts from '../components/landing/StorefrontProducts'
 import { useStorefrontProducts } from '../hooks/useStorefrontProducts'
 
-// The /products page is now a thin shell around <StorefrontProducts compactIntro /> —
+// The /products page is now a thin shell around <StorefrontProducts /> —
 // the same component renders at the top of the homepage. This route just
 // owns the page-level SEO (title, description, JSON-LD ItemList) since
 // only /products should claim that metadata in search engines.
@@ -30,7 +30,7 @@ function ProductListPage() {
           })),
         }}
       />
-      <StorefrontProducts />
+      <StorefrontProducts compactIntro />
       <CustomerFeedback />
     </div>
   )
