@@ -13,25 +13,34 @@ import { getSupabaseSecretKey } from '../_shared/supabaseKeys.js'
 // Anti-abuse:
 //   - honeypot field ("website"): bots that fill it get a fake success and
 //     no database write;
-//   - resend throttle: at most one confirmation email per address per
-//     RESEND_COOLDOWN_MINUTES;
+//   - the signup forms render the same hidden "website" honeypot as the
+//     quote form, so form-filling bots trip it here too;
+//   - browser requests from any origin other than driveshaftcable.com are
+//     refused, matching the quote endpoint;
+//   - resend throttle: an address that has not confirmed gets at most one
+//     confirmation email per RESEND_COOLDOWN_MINUTES (24 hours), so a bot
+//     re-posting a stranger's address cannot keep mailing them;
 //   - the response never reveals whether an address was already subscribed.
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
+const ALLOWED_ORIGINS = new Set(['https://driveshaftcable.com', 'https://www.driveshaftcable.com'])
+
+const baseCorsHeaders: Record<string, string> = {
+  'Access-Control-Allow-Origin': 'https://driveshaftcable.com',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Vary': 'Origin',
 }
 
 const SITE_URL = Deno.env.get('SITE_URL') || 'https://driveshaftcable.com'
 const FROM_ADDRESS = 'Driveshaft Cable <admin@driveshaftcable.com>'
-const RESEND_COOLDOWN_MINUTES = 10
+const RESEND_COOLDOWN_MINUTES = 24 * 60
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
-function json(body: unknown, status = 200): Response {
+function json(body: unknown, status = 200, corsHeaders = baseCorsHeaders): Response {
   return new Response(JSON.stringify(body), {
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     status,
@@ -98,30 +107,37 @@ async function sendConfirmationEmail(resendApiKey: string, email: string, token:
 }
 
 serve(async (req) => {
+  // Same origin rule as the quote endpoint: other sites' pages can't post here.
+  const origin = req.headers.get('origin')
+  const corsHeaders = { ...baseCorsHeaders, 'Access-Control-Allow-Origin': origin && ALLOWED_ORIGINS.has(origin) ? origin : 'https://driveshaftcable.com' }
+  const reply = (body: unknown, status = 200) => json(body, status, corsHeaders)
+  if (origin && !ALLOWED_ORIGINS.has(origin)) {
+    return reply({ error: 'Please use the signup form on driveshaftcable.com.' }, 403)
+  }
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
   if (req.method !== 'POST') {
-    return json({ error: 'Method not allowed' }, 405)
+    return reply({ error: 'Method not allowed' }, 405)
   }
 
-  let body: { email?: string; source?: string; website?: string }
+  let body: { email?: unknown; source?: unknown; website?: unknown }
   try {
     body = await req.json()
   } catch {
-    return json({ error: 'Invalid JSON' }, 400)
+    return reply({ error: 'Invalid JSON' }, 400)
   }
 
   // Honeypot: real users never see this field, so a value means a bot.
   // Pretend it worked and write nothing.
-  if (body.website) {
-    return json({ success: true })
+  if (typeof body.website === 'string' ? body.website.trim() : body.website) {
+    return reply({ success: true })
   }
 
-  const email = (body.email || '').trim().toLowerCase()
-  const source = (body.source || 'homepage').slice(0, 50)
+  const email = (typeof body.email === 'string' ? body.email : '').trim().toLowerCase()
+  const source = (typeof body.source === 'string' && body.source ? body.source : 'homepage').slice(0, 50)
   if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
-    return json({ error: 'Please enter a valid email address.' }, 400)
+    return reply({ error: 'Please enter a valid email address.' }, 400)
   }
 
   const supabase = createApiClient(createClient,
@@ -130,7 +146,7 @@ serve(async (req) => {
   )
   const resendApiKey = Deno.env.get('RESEND_API_KEY')
   if (!resendApiKey) {
-    return json({ error: 'Email service not configured' }, 500)
+    return reply({ error: 'Email service not configured' }, 500)
   }
 
   const { data: existing, error: lookupErr } = await supabase
@@ -140,20 +156,20 @@ serve(async (req) => {
     .maybeSingle()
   if (lookupErr) {
     console.error('Subscriber lookup failed:', lookupErr)
-    return json({ error: 'Something went wrong. Please try again.' }, 500)
+    return reply({ error: 'Something went wrong. Please try again.' }, 500)
   }
 
   // Already a confirmed, active subscriber — nothing to do. Same response as
   // a fresh signup so the endpoint doesn't leak who is subscribed.
   if (existing && existing.confirmed && existing.status === 'active') {
-    return json({ success: true })
+    return reply({ success: true })
   }
 
   // Throttle repeat confirmation emails (double submits, bots re-posting).
   if (existing?.confirmation_sent_at) {
     const elapsedMs = Date.now() - new Date(existing.confirmation_sent_at).getTime()
     if (elapsedMs < RESEND_COOLDOWN_MINUTES * 60 * 1000) {
-      return json({ success: true })
+      return reply({ success: true })
     }
   }
 
@@ -172,7 +188,7 @@ serve(async (req) => {
       .eq('id', existing.id)
     if (updateErr) {
       console.error('Subscriber update failed:', updateErr)
-      return json({ error: 'Something went wrong. Please try again.' }, 500)
+      return reply({ error: 'Something went wrong. Please try again.' }, 500)
     }
   } else {
     const { error: insertErr } = await supabase
@@ -187,14 +203,14 @@ serve(async (req) => {
       })
     if (insertErr) {
       console.error('Subscriber insert failed:', insertErr)
-      return json({ error: 'Something went wrong. Please try again.' }, 500)
+      return reply({ error: 'Something went wrong. Please try again.' }, 500)
     }
   }
 
   const sent = await sendConfirmationEmail(resendApiKey, email, token)
   if (!sent) {
-    return json({ error: 'Could not send the confirmation email. Please try again.' }, 502)
+    return reply({ error: 'Could not send the confirmation email. Please try again.' }, 502)
   }
 
-  return json({ success: true })
+  return reply({ success: true })
 })

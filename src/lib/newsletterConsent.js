@@ -13,7 +13,9 @@ function settings(config) {
 
 // The existing endpoint stores pending/confirmed=false. Its email confirmation,
 // not checkout or payment, establishes the subscription.
-export async function requestNewsletterSignup(email, source, { transport = fetch, config } = {}) {
+// `website` is the form's hidden honeypot field. Real visitors never see or
+// fill it; the endpoint answers a filled one with a fake success and sends no mail.
+export async function requestNewsletterSignup(email, source, { transport = fetch, config, website = '' } = {}) {
   const normalized = typeof email === 'string' ? email.trim().toLowerCase() : ''
   if (normalized.length > 254 || !EMAIL.test(normalized)) return { status: 'invalid' }
   const { url, publishableKey } = settings(config)
@@ -22,7 +24,7 @@ export async function requestNewsletterSignup(email, source, { transport = fetch
     const response = await transport(`${url.replace(/\/$/, '')}/functions/v1/newsletter-subscribe`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: publishableKey },
-      body: JSON.stringify({ email: normalized, source, website: '' }),
+      body: JSON.stringify({ email: normalized, source, website: typeof website === 'string' ? website.slice(0, 240) : '' }),
       signal: AbortSignal.timeout(8000),
     })
     const result = await response.json()

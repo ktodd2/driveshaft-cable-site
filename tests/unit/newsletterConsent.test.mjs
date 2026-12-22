@@ -129,3 +129,16 @@ test('shared signup form uses confirmation API and never writes subscription fla
   const initialUtility = readFileSync('scripts/prerender.mjs', 'utf8')
   assert.match(initialUtility, /'\/newsletter\/confirm'/)
 })
+
+test('signup forwards the hidden honeypot field so the endpoint can drop form-filling bots', async () => {
+  const bodies = []
+  const transport = async (url, options) => { bodies.push(JSON.parse(options.body)); return Response.json({ success: true }) }
+  await requestNewsletterSignup('person@invalid.test', 'homepage', { config, transport })
+  await requestNewsletterSignup('person@invalid.test', 'homepage', { config, transport, website: 'https://spam.invalid' })
+  assert.equal(bodies[0].website, '')
+  assert.equal(bodies[1].website, 'https://spam.invalid')
+  const html = renderToStaticMarkup(React.createElement(component('src/components/newsletter/NewsletterForm.jsx'), { source: 'homepage' }))
+  assert.match(html, /name="website"/)
+  assert.match(html, /tabindex="-1"/i)
+  assert.match(html, /aria-hidden="true"/)
+})

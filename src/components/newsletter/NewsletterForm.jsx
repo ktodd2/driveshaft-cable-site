@@ -5,6 +5,7 @@ function NewsletterForm({ source = 'homepage', onSuccess, compact = false }) {
   const fieldId = useId()
   const errorId = `${fieldId}-error`
   const [email, setEmail] = useState('')
+  const [website, setWebsite] = useState('') // honeypot, same as the quote form
   const [status, setStatus] = useState('idle') // idle | submitting | success | error
   const [errorMsg, setErrorMsg] = useState('')
 
@@ -15,7 +16,7 @@ function NewsletterForm({ source = 'homepage', onSuccess, compact = false }) {
     setStatus('submitting')
     setErrorMsg('')
 
-    const result = await requestNewsletterSignup(email, source)
+    const result = await requestNewsletterSignup(email, source, { website })
     if (result.status !== 'requested') {
       setStatus('error')
       setErrorMsg('Could not request email updates. Please try again.')
@@ -38,6 +39,10 @@ function NewsletterForm({ source = 'homepage', onSuccess, compact = false }) {
 
   return (
     <form onSubmit={handleSubmit}>
+      <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', overflow: 'hidden' }}>
+        <label htmlFor={`${fieldId}-website`}>Leave this field empty</label>
+        <input id={`${fieldId}-website`} name="website" type="text" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" />
+      </div>
       <label htmlFor={fieldId} className="block text-gray-200 text-sm font-medium mb-2 text-left">Email address</label>
       <div className={`flex flex-col sm:flex-row ${compact ? 'gap-2' : 'gap-3'}`}>
         <input
