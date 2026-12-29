@@ -110,6 +110,31 @@ test('used or invalid coupons do not add savings to loyalty',async()=>{
 })
 
 const blackFriday={id:'f12adf43-0ec1-419f-b69b-796b82c2f426',scope:'sitewide',discount_percent:20,is_active:true,starts_at:'2026-11-27T06:00:00Z',ends_at:'2026-11-28T06:00:00Z'}
+test('New Year sale excludes loyalty through Jan 2 Central and restores it at midnight or on pause', async () => {
+  const sale = {
+    id: '393e1fd9-8f96-4041-b944-d535eef5f1be', scope: 'sitewide', discount_percent: 20,
+    is_active: true, starts_at: '2026-12-29T04:36:00Z', ends_at: '2027-01-03T06:00:00Z',
+  }
+  const lastSecond = '2027-01-03T05:59:59.999Z'
+  for (const [time, row, repeat, subtotal, loyalty] of [
+    [sale.starts_at, sale, true, 41200, 0],
+    [lastSecond, sale, false, 41200, 0],
+    [lastSecond, sale, true, 41200, 0],
+    [lastSecond, {...sale, id: 'other-20-percent-sale'}, true, 41200, 4120],
+    [lastSecond, {...sale, is_active: false}, true, 51500, 5150],
+    [sale.ends_at, sale, true, 51500, 5150],
+  ]) {
+    const f = fixture({repeat, sales: [row]})
+    f.input.discountCode = ''
+    f.input.items.push({productId: 'cutter', quantity: 1})
+    const quote = await priceCheckoutAt(time)(f.db, f.stripe, f.input)
+    assert.equal(quote.repeat, repeat)
+    assert.equal(quote.subtotalCents, subtotal)
+    assert.equal(quote.discountCents, loyalty)
+    assert.equal(quote.discountSource, loyalty ? 'loyalty' : null)
+  }
+})
+
 test('Black Friday gives new and returning buyers the same 20% sale price without loyalty stacking',async()=>{
  const price=priceCheckoutAt('2026-11-27T12:00:00Z')
  for(const repeat of [false,true]){

@@ -9,6 +9,7 @@ import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-
 import { useCartStore, getPriceForQuantity, getLiveSales, selectTotalItems, selectSubtotal, selectPricePerUnit, formatPrice, REPEAT_CUSTOMER_DISCOUNT } from '../stores/cartStore'
 import { computeShipping } from '../../supabase/functions/_shared/shippingPolicy.js'
 import { blocksReturningCustomerDiscount } from '../../supabase/functions/_shared/salePricing.js'
+import { LOYALTY_SALE_NOTICE } from '../hooks/useLoyaltySaleNotice'
 import { getShippingAddressProblem, SHIPPING_ADDRESS_MESSAGES } from '../lib/shippingAddress'
 import { supabase } from '../lib/supabase'
 import { rememberCheckoutPayment, clearPurchasedCart, getOrCreateCheckoutDraft } from '../lib/checkoutPayment'
@@ -158,7 +159,7 @@ function CheckoutPage() {
   const baseTotal = cartSubtotal + cartShippingCents
   const pricePerUnit = useCartStore(selectPricePerUnit)
 
-  // Black Friday excludes loyalty only while its scheduled sale is active.
+  // Match the server's loyalty policy when showing an estimated total.
   const loyaltyBlockedBySale = blocksReturningCustomerDiscount(getLiveSales())
   const quoteKey=JSON.stringify([formData,items.map(item=>[item.productId,item.quantity,getPriceForQuantity(item.productId,item.quantity)]),appliedCode,loyaltyBlockedBySale])
   const activeQuote=step===2&&paymentSnapshot?paymentSnapshot.pricing:quoteData
@@ -490,8 +491,8 @@ function CheckoutPage() {
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                           </svg>
                           <div>
-                            <p className="text-green-400 font-bold text-sm">{loyaltyBlockedBySale ? 'Welcome back! Black Friday savings applied.' : 'Welcome back! Returning Customer: 10% Off!'}</p>
-                            <p className="text-green-400/70 text-xs">{loyaltyBlockedBySale ? 'The Black Friday sale does not combine with the returning-customer discount.' : <>Your loyalty discount of {formatPrice(loyaltyDiscountCents)} will be applied automatically.</>}</p>
+                            <p className="text-green-400 font-bold text-sm">{loyaltyBlockedBySale ? 'Welcome back! Sale prices applied.' : 'Welcome back! Returning Customer: 10% Off!'}</p>
+                            <p className="text-green-400/70 text-xs">{loyaltyBlockedBySale ? LOYALTY_SALE_NOTICE : <>Your loyalty discount of {formatPrice(loyaltyDiscountCents)} will be applied automatically.</>}</p>
                           </div>
                         </div>
                       )}

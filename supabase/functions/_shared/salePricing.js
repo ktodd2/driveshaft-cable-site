@@ -12,12 +12,15 @@ export function activeSalesForProduct(productId, sales = [], now = Date.now()) {
   })
 }
 
-// This campaign excludes the returning-customer discount, without changing
-// other sale/coupon policies. Pausing it or reaching its end restores loyalty.
-const BLACK_FRIDAY_2026_SALE_ID = 'f12adf43-0ec1-419f-b69b-796b82c2f426'
+// These sitewide campaigns exclude loyalty only while live. Other sales
+// and independent coupons keep their existing rules.
+const NO_LOYALTY_SALE_IDS = new Set([
+  'f12adf43-0ec1-419f-b69b-796b82c2f426', // Black Friday 2026
+  '393e1fd9-8f96-4041-b944-d535eef5f1be', // New Year's 2027
+])
 export function blocksReturningCustomerDiscount(sales = [], now = Date.now()) {
   return activeSalesForProduct(null, sales, now).some(sale =>
-    sale.scope === 'sitewide' && sale.id === BLACK_FRIDAY_2026_SALE_ID
+    sale.scope === 'sitewide' && NO_LOYALTY_SALE_IDS.has(sale.id)
   )
 }
 
